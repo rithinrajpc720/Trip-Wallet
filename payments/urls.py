@@ -8,6 +8,7 @@ urlpatterns = [
     path('success/<int:payment_id>/', views.payment_success, name='payment_success'),
     path('failed/<int:payment_id>/', views.payment_failed, name='payment_failed'),
     path('history/', views.payment_history, name='payment_history'),
+    path('invoice/<int:payment_id>/', views.invoice_download, name='invoice_download'),
     path('subscription/', views.subscription_manage, name='subscription_manage'),
     path('subscription/cancel/', views.subscription_cancel, name='subscription_cancel'),
     # Admin

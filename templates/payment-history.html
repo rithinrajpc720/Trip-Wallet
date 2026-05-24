@@ -7,12 +7,13 @@
 
 <div class="tw-card">
   <table class="tw-table tw-datatable">
-    <thead><tr><th>Transaction ID</th><th>Plan</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
+    <thead><tr><th>Transaction ID</th><th>Plan</th><th>Cycle</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th><th>Invoice</th></tr></thead>
     <tbody>
       {% for p in payments %}
       <tr>
         <td><code>{{ p.transaction_id }}</code></td>
         <td>{{ p.plan.icon }} {{ p.plan.name }}</td>
+        <td>{{ p.get_billing_cycle_display }}</td>
         <td><strong>₹{{ p.amount|floatformat:2 }}</strong></td>
         <td>{{ p.get_payment_method_display }}{% if p.card_last4 %} ••••{{ p.card_last4 }}{% endif %}{% if p.upi_id %} ({{ p.upi_id }}){% endif %}</td>
         <td>
@@ -22,9 +23,16 @@
           {% else %}<span class="status-badge status-in_progress">⋯ Pending</span>{% endif %}
         </td>
         <td>{{ p.created_at|date:"d M Y, H:i" }}</td>
+        <td>
+          {% if p.status == 'success' %}
+          <a href="{% url 'invoice_download' p.payment_id %}" class="btn btn-success btn-sm">📄 PDF</a>
+          {% else %}
+          <span class="text-secondary-color">—</span>
+          {% endif %}
+        </td>
       </tr>
       {% empty %}
-      <tr><td colspan="6" style="text-align: center; padding: 32px;">📭 No payments yet. <a href="{% url 'pricing' %}">View pricing</a></td></tr>
+      <tr><td colspan="8" style="text-align: center; padding: 32px;">📭 No payments yet. <a href="{% url 'pricing' %}">View pricing</a></td></tr>
       {% endfor %}
     </tbody>
   </table>

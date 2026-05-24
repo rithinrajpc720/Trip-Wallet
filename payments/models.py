@@ -59,9 +59,14 @@ class SubscriptionPlan(models.Model):
 
 
 class UserSubscription(models.Model):
+    BILLING_CYCLES = [
+        ('monthly', 'Monthly'),
+        ('yearly', 'Yearly'),
+    ]
     subscription_id = models.AutoField(primary_key=True)
     user = models.ForeignKey(Login, on_delete=models.CASCADE, related_name='subscriptions')
     plan = models.ForeignKey(SubscriptionPlan, on_delete=models.PROTECT)
+    billing_cycle = models.CharField(max_length=10, choices=BILLING_CYCLES, default='monthly')
     started_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField()
     is_active = models.BooleanField(default=True)
@@ -97,10 +102,15 @@ class Payment(models.Model):
         ('demo_upi', 'Demo UPI'),
         ('demo_netbanking', 'Demo Net Banking'),
     ]
+    BILLING_CYCLES = [
+        ('monthly', 'Monthly'),
+        ('yearly', 'Yearly'),
+    ]
     payment_id = models.AutoField(primary_key=True)
     subscription = models.ForeignKey(UserSubscription, on_delete=models.SET_NULL, null=True, blank=True, related_name='payments')
     user = models.ForeignKey(Login, on_delete=models.CASCADE, related_name='payments')
     plan = models.ForeignKey(SubscriptionPlan, on_delete=models.PROTECT)
+    billing_cycle = models.CharField(max_length=10, choices=BILLING_CYCLES, default='monthly')
     amount = models.FloatField()
     currency = models.CharField(max_length=5, default='INR')
     status = models.CharField(max_length=15, choices=STATUS_CHOICES, default='pending')

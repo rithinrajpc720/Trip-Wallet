@@ -37,6 +37,8 @@
     </div>
   </div>
 
+  <div class="mt-2"><span class="cat-chip">📅 {{ current_sub.get_billing_cycle_display }} billing</span></div>
+
   <hr>
 
   <div class="flex gap-2">
@@ -87,11 +89,12 @@
 <div class="tw-card">
   <h3 class="section-title">Subscription History</h3>
   <table class="tw-table">
-    <thead><tr><th>Plan</th><th>Started</th><th>Expires</th><th>Status</th></tr></thead>
+    <thead><tr><th>Plan</th><th>Cycle</th><th>Started</th><th>Expires</th><th>Status</th></tr></thead>
     <tbody>
       {% for s in history %}
       <tr>
         <td>{{ s.plan.icon }} {{ s.plan.name }} (₹{{ s.plan.price_inr|floatformat:0 }})</td>
+        <td>{{ s.get_billing_cycle_display }}</td>
         <td>{{ s.started_at|date:"d M Y" }}</td>
         <td>{{ s.expires_at|date:"d M Y" }}</td>
         <td>
@@ -101,7 +104,7 @@
         </td>
       </tr>
       {% empty %}
-      <tr><td colspan="4" style="text-align: center;">No subscription history yet.</td></tr>
+      <tr><td colspan="5" style="text-align: center;">No subscription history yet.</td></tr>
       {% endfor %}
     </tbody>
   </table>

@@ -1,16 +1,19 @@
 """Demo payment system. NOT a real payment processor.
 
 All transactions are simulated. Card details are NEVER stored beyond last4.
+Supports monthly + yearly billing cycles (yearly = 12× monthly, no discount).
 """
 import random
 from datetime import timedelta
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.utils import timezone
+from django.http import HttpResponse, FileResponse
 
 from accounts.decorators import login_required_custom, admin_required
 from .models import SubscriptionPlan, UserSubscription, Payment
 from .forms import CardPaymentForm, UpiPaymentForm
+from .invoice import generate_invoice_pdf
 
 
 def get_active_subscription(user):
@@ -23,6 +26,18 @@ def get_active_subscription(user):
         sub.save(update_fields=['is_active'])
         return None
     return sub
+
+
+def _resolve_billing(plan, billing_cycle):
+    """Compute final price + duration for chosen cycle. No discount on yearly."""
+    if billing_cycle == 'yearly' and not plan.is_free:
+        amount = round(plan.price_inr * 12, 2)
+        duration_days = 365
+    else:
+        billing_cycle = 'monthly'
+        amount = plan.price_inr
+        duration_days = plan.duration_days
+    return billing_cycle, amount, duration_days
 
 
 def pricing(request):
@@ -48,10 +63,12 @@ def checkout(request, plan_id):
     """Show checkout form for chosen plan."""
     plan = get_object_or_404(SubscriptionPlan, pk=plan_id, is_active=True)
     user = request.current_user
+    requested_cycle = request.GET.get('billing', 'monthly')
+    billing_cycle, amount, duration_days = _resolve_billing(plan, requested_cycle)
 
-    # If FREE plan — activate immediately, no payment needed
+    # If FREE plan — activate immediately
     if plan.is_free:
-        return _activate_free_plan(request, user, plan)
+        return _activate_free_plan(request, user, plan, billing_cycle, duration_days)
 
     method = request.GET.get('method', 'card')
     card_form = CardPaymentForm()
@@ -62,19 +79,24 @@ def checkout(request, plan_id):
         'card_form': card_form,
         'upi_form': upi_form,
         'method': method,
+        'billing_cycle': billing_cycle,
+        'amount': amount,
+        'duration_days': duration_days,
     })
 
 
-def _activate_free_plan(request, user, plan):
+def _activate_free_plan(request, user, plan, billing_cycle='monthly', duration_days=None):
     """Activate free plan immediately — no payment needed."""
-    # Deactivate any existing subs
     UserSubscription.objects.filter(user=user, is_active=True).update(is_active=False)
-    expires = timezone.now() + timedelta(days=plan.duration_days)
+    duration_days = duration_days or plan.duration_days
+    expires = timezone.now() + timedelta(days=duration_days)
     sub = UserSubscription.objects.create(
         user=user, plan=plan, expires_at=expires, is_active=True,
+        billing_cycle=billing_cycle,
     )
     Payment.objects.create(
         subscription=sub, user=user, plan=plan, amount=0.0,
+        billing_cycle=billing_cycle,
         status='success', completed_at=timezone.now(),
         payment_method='demo_card', notes='Free plan activation (no charge).',
     )
@@ -91,6 +113,8 @@ def process_payment(request, plan_id):
     plan = get_object_or_404(SubscriptionPlan, pk=plan_id, is_active=True)
     user = request.current_user
     method = request.POST.get('payment_method', 'card')
+    requested_cycle = request.POST.get('billing_cycle', 'monthly')
+    billing_cycle, amount, duration_days = _resolve_billing(plan, requested_cycle)
 
     if method == 'upi':
         form = UpiPaymentForm(request.POST)
@@ -99,20 +123,23 @@ def process_payment(request, plan_id):
 
     if not form.is_valid():
         messages.error(request, 'Please fix the errors and retry.')
-        # Re-render with errors
+        ctx = {
+            'plan': plan, 'method': method,
+            'billing_cycle': billing_cycle, 'amount': amount, 'duration_days': duration_days,
+            'card_form': CardPaymentForm(), 'upi_form': UpiPaymentForm(),
+        }
         if method == 'upi':
-            return render(request, 'payment-checkout.html', {
-                'plan': plan, 'upi_form': form, 'card_form': CardPaymentForm(), 'method': 'upi',
-            })
-        return render(request, 'payment-checkout.html', {
-            'plan': plan, 'card_form': form, 'upi_form': UpiPaymentForm(), 'method': 'card',
-        })
+            ctx['upi_form'] = form
+        else:
+            ctx['card_form'] = form
+        return render(request, 'payment-checkout.html', ctx)
 
     # Simulate payment processing
-    success = random.random() < 0.9  # 90% success rate
+    success = random.random() < 0.9
 
     payment = Payment(
-        user=user, plan=plan, amount=plan.price_inr,
+        user=user, plan=plan, amount=amount,
+        billing_cycle=billing_cycle,
         payment_method='demo_upi' if method == 'upi' else 'demo_card',
         status='pending', is_demo=True,
     )
@@ -124,19 +151,19 @@ def process_payment(request, plan_id):
     payment.save()
 
     if success:
-        # Activate subscription
         UserSubscription.objects.filter(user=user, is_active=True).update(is_active=False)
-        expires = timezone.now() + timedelta(days=plan.duration_days)
+        expires = timezone.now() + timedelta(days=duration_days)
         sub = UserSubscription.objects.create(
             user=user, plan=plan, expires_at=expires, is_active=True,
+            billing_cycle=billing_cycle,
             auto_renew=request.POST.get('auto_renew') == 'on',
         )
         payment.subscription = sub
         payment.status = 'success'
         payment.completed_at = timezone.now()
-        payment.notes = 'Demo payment — simulated success.'
+        payment.notes = f'Demo payment — simulated success ({billing_cycle} billing).'
         payment.save()
-        messages.success(request, f'💰 Payment successful! You are now on the {plan.name} plan.')
+        messages.success(request, f'💰 Payment successful! You are now on the {plan.name} plan ({billing_cycle}).')
         return redirect('payment_success', payment_id=payment.payment_id)
     else:
         payment.status = 'failed'
@@ -162,6 +189,25 @@ def payment_failed(request, payment_id):
 def payment_history(request):
     payments = Payment.objects.filter(user=request.current_user).select_related('plan').order_by('-created_at')
     return render(request, 'payment-history.html', {'payments': payments})
+
+
+@login_required_custom
+def invoice_download(request, payment_id):
+    """Stream a generated PDF invoice for the current user's payment."""
+    user = request.current_user
+    # Admins can download any invoice; others only their own
+    if user.user_type == 'admin':
+        payment = get_object_or_404(Payment, pk=payment_id)
+    else:
+        payment = get_object_or_404(Payment, pk=payment_id, user=user)
+    if payment.status != 'success':
+        messages.warning(request, 'Invoice is only available for successful payments.')
+        return redirect('payment_history')
+    pdf_buf = generate_invoice_pdf(payment)
+    filename = f'TripWallet-Invoice-{payment.transaction_id}.pdf'
+    response = HttpResponse(pdf_buf.read(), content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    return response
 
 
 @login_required_custom

@@ -1,5 +1,5 @@
 {% extends '_app_layout.html' %}
-{% block title %}Checkout — {{ plan.name }}{% endblock %}
+{% block title %}Checkout — {{ plan.name }} ({{ billing_cycle }}){% endblock %}
 {% block content %}
 {% with active='subscription' %}{% endwith %}
 
@@ -16,14 +16,15 @@
 
     <!-- Method tabs -->
     <div class="flex gap-2 mb-4">
-      <a href="?method=card" class="btn {% if method == 'card' %}btn-orange{% else %}btn-outline-orange{% endif %} btn-sm">💳 Card</a>
-      <a href="?method=upi" class="btn {% if method == 'upi' %}btn-orange{% else %}btn-outline-orange{% endif %} btn-sm">📱 UPI</a>
+      <a href="?method=card&billing={{ billing_cycle }}" class="btn {% if method == 'card' %}btn-orange{% else %}btn-outline-orange{% endif %} btn-sm">💳 Card</a>
+      <a href="?method=upi&billing={{ billing_cycle }}" class="btn {% if method == 'upi' %}btn-orange{% else %}btn-outline-orange{% endif %} btn-sm">📱 UPI</a>
     </div>
 
     {% if method == 'upi' %}
       <form method="post" action="{% url 'process_payment' plan.plan_id %}">
         {% csrf_token %}
         <input type="hidden" name="payment_method" value="upi">
+        <input type="hidden" name="billing_cycle" value="{{ billing_cycle }}">
         <div class="mb-2">
           <label class="form-label">UPI ID</label>
           {{ upi_form.upi_id }}
@@ -36,13 +37,14 @@
           <label><input type="checkbox" name="auto_renew"> Enable auto-renewal (demo)</label>
         </div>
         <button type="submit" class="btn btn-orange w-100" style="font-size: 1.1rem;">
-          📱 Pay ₹{{ plan.price_inr|floatformat:0 }} via UPI
+          📱 Pay ₹{{ amount|floatformat:0 }} via UPI
         </button>
       </form>
     {% else %}
       <form method="post" action="{% url 'process_payment' plan.plan_id %}" id="card-form">
         {% csrf_token %}
         <input type="hidden" name="payment_method" value="card">
+        <input type="hidden" name="billing_cycle" value="{{ billing_cycle }}">
         <div class="mb-2">
           <label class="form-label">Cardholder Name</label>
           {{ card_form.card_holder }}
@@ -74,7 +76,7 @@
         </div>
 
         <button type="submit" class="btn btn-orange w-100" style="font-size: 1.1rem;">
-          💳 Pay ₹{{ plan.price_inr|floatformat:0 }}
+          💳 Pay ₹{{ amount|floatformat:0 }}
         </button>
       </form>
     {% endif %}
@@ -87,17 +89,25 @@
     <h2 class="text-center" style="color: {{ plan.color }};">{{ plan.name }} Plan</h2>
     <p class="text-center text-secondary-color">{{ plan.description }}</p>
 
+    <!-- Billing cycle toggle -->
+    <div class="flex gap-2 mt-4 mb-2" style="background: var(--surface); padding: 4px; border-radius: 999px;">
+      <a href="?billing=monthly&method={{ method }}" class="btn {% if billing_cycle == 'monthly' %}btn-orange{% else %}btn-outline-orange{% endif %} btn-sm" style="flex: 1; border-radius: 999px;">Monthly</a>
+      <a href="?billing=yearly&method={{ method }}" class="btn {% if billing_cycle == 'yearly' %}btn-orange{% else %}btn-outline-orange{% endif %} btn-sm" style="flex: 1; border-radius: 999px;">Yearly</a>
+    </div>
+    <small class="text-secondary-color text-center" style="display: block;">{% if billing_cycle == 'yearly' %}Billed once a year (12 × monthly).{% else %}Billed every {{ duration_days }} days.{% endif %}</small>
+
     <hr>
 
-    <div class="flex justify-between mb-2"><span>Plan price</span><strong>₹{{ plan.price_inr|floatformat:2 }}</strong></div>
-    <div class="flex justify-between mb-2"><span>Duration</span><strong>{{ plan.duration_days }} days</strong></div>
+    <div class="flex justify-between mb-2"><span>Plan price ({{ billing_cycle }})</span><strong>₹{{ amount|floatformat:2 }}</strong></div>
+    <div class="flex justify-between mb-2"><span>Duration</span><strong>{{ duration_days }} days</strong></div>
     <div class="flex justify-between mb-2"><span>Tax</span><strong>₹0.00 (demo)</strong></div>
+    <div class="flex justify-between mb-2"><span>Discount</span><strong>₹0.00</strong></div>
 
     <hr>
 
     <div class="flex justify-between" style="font-size: 1.4rem;">
       <strong>Total</strong>
-      <strong style="color: var(--accent);">₹{{ plan.price_inr|floatformat:2 }}</strong>
+      <strong style="color: var(--accent);">₹{{ amount|floatformat:2 }}</strong>
     </div>
 
     <p class="text-secondary-color mt-4" style="font-size: 0.85rem;">
@@ -109,7 +119,6 @@
 
 {% block extra_scripts %}
 <script>
-// Auto-format card number with spaces
 const cardInput = document.querySelector('input[name="card_number"]');
 if (cardInput) {
   cardInput.addEventListener('input', e => {
@@ -117,7 +126,6 @@ if (cardInput) {
     e.target.value = v.match(/.{1,4}/g)?.join(' ') || v;
   });
 }
-// Auto-format expiry
 const expInput = document.querySelector('input[name="expiry"]');
 if (expInput) {
   expInput.addEventListener('input', e => {

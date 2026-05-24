@@ -7,7 +7,14 @@
   <div class="text-center mb-4">
     <span class="passport-stamp">PRICING · INR · DEMO</span>
     <h1 class="page-title" style="margin-top: 16px; font-size: 2.6rem;">Choose Your Plan</h1>
-    <p class="text-secondary-color" style="font-size: 1.15rem;">Travel light on costs. Heavy on features. All prices in Indian Rupees, billed monthly.</p>
+    <p class="text-secondary-color" style="font-size: 1.15rem;">Travel light on costs. Heavy on features. All prices in Indian Rupees.</p>
+
+    <!-- Billing toggle -->
+    <div class="billing-toggle" style="display: inline-flex; background: var(--surface); border-radius: 999px; padding: 4px; margin-top: 24px; border: 2px solid var(--border);">
+      <button id="cycle-monthly" class="cycle-btn active" onclick="setCycle('monthly')" style="background: var(--primary); color: #fff; border: none; padding: 10px 28px; border-radius: 999px; font-weight: 700; cursor: pointer; font-family: 'Nunito';">Monthly</button>
+      <button id="cycle-yearly" class="cycle-btn" onclick="setCycle('yearly')" style="background: transparent; color: var(--text-primary); border: none; padding: 10px 28px; border-radius: 999px; font-weight: 700; cursor: pointer; font-family: 'Nunito';">Yearly <small style="opacity: 0.7; font-weight: 600;">(× 12)</small></button>
+    </div>
+
     <div class="tw-card left-accent" style="max-width: 720px; margin: 24px auto; border-left-color: var(--secondary); background: rgba(255, 209, 102, 0.08);">
       <strong>⚠️ DEMO MODE</strong> — This is a demo payment system for educational purposes. No real money is processed. Card details are not stored beyond last 4 digits.
     </div>
@@ -15,7 +22,7 @@
 
   <div class="grid-cards" style="max-width: 1200px; margin: 0 auto; align-items: stretch;">
     {% for plan in plans %}
-    <div class="tw-card" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:1|add:'00' }}" style="display: flex; flex-direction: column; {% if plan.code == 'PRO' %}border-top-color: var(--secondary); transform: scale(1.04); box-shadow: var(--shadow-md);{% endif %}">
+    <div class="tw-card" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:1|add:'00' }}" data-monthly-price="{{ plan.price_inr|floatformat:0 }}" data-yearly-price="{{ plan.price_inr|floatformat:'-2' }}" data-plan-id="{{ plan.plan_id }}" data-is-free="{{ plan.is_free|yesno:'1,0' }}" style="display: flex; flex-direction: column; {% if plan.code == 'PRO' %}border-top-color: var(--secondary); transform: scale(1.04); box-shadow: var(--shadow-md);{% endif %}">
       {% if plan.code == 'PRO' %}<div style="background: var(--secondary); color: var(--primary); text-align: center; padding: 6px; margin: -24px -24px 16px; font-weight: 800; letter-spacing: 1px;">⭐ MOST POPULAR</div>{% endif %}
 
       <div style="font-size: 3rem;">{{ plan.icon }}</div>
@@ -27,8 +34,8 @@
           <span style="font-family: 'Nunito'; font-size: 3rem; font-weight: 800; color: {{ plan.color }};">₹0</span>
           <span class="text-secondary-color">/forever</span>
         {% else %}
-          <span style="font-family: 'Nunito'; font-size: 3rem; font-weight: 800; color: {{ plan.color }};">₹{{ plan.price_inr|floatformat:0 }}</span>
-          <span class="text-secondary-color">/{{ plan.duration_days }} days</span>
+          <span class="price-display" style="font-family: 'Nunito'; font-size: 3rem; font-weight: 800; color: {{ plan.color }};">₹<span class="price-amount" data-monthly="{{ plan.price_inr|floatformat:0 }}" data-yearly="{% widthratio plan.price_inr 1 12 %}">{{ plan.price_inr|floatformat:0 }}</span></span>
+          <span class="text-secondary-color"><span class="cycle-suffix">/{{ plan.duration_days }} days</span></span>
         {% endif %}
       </div>
 
@@ -45,11 +52,11 @@
 
       {% if current_sub and current_sub.plan.plan_id == plan.plan_id %}
         <div class="btn btn-success w-100" style="cursor: default;">✓ Your Current Plan</div>
-        <small class="text-secondary-color text-center mt-2">Renews in {{ current_sub.days_remaining }} days</small>
+        <small class="text-secondary-color text-center mt-2">{{ current_sub.get_billing_cycle_display }} · Renews in {{ current_sub.days_remaining }} days</small>
       {% else %}
         {% if current_user %}
-          <a href="{% url 'checkout' plan.plan_id %}" class="btn {% if plan.code == 'PRO' %}btn-orange{% else %}btn-ocean{% endif %} w-100">
-            {% if plan.is_free %}Activate Free{% else %}Subscribe — ₹{{ plan.price_inr|floatformat:0 }}{% endif %}
+          <a href="{% url 'checkout' plan.plan_id %}" class="btn checkout-link {% if plan.code == 'PRO' %}btn-orange{% else %}btn-ocean{% endif %} w-100" data-checkout-base="{% url 'checkout' plan.plan_id %}">
+            <span class="cta-label">{% if plan.is_free %}Activate Free{% else %}Subscribe — ₹<span class="cta-amount">{{ plan.price_inr|floatformat:0 }}</span>{% endif %}</span>
           </a>
         {% else %}
           <a href="{% url 'traveler_register' %}" class="btn {% if plan.code == 'PRO' %}btn-orange{% else %}btn-ocean{% endif %} w-100">Sign Up to Subscribe</a>
@@ -60,7 +67,7 @@
   </div>
 
   <div class="text-center mt-4">
-    <p class="text-secondary-color">All plans include core trip wallet, expense splitting, balance calculation, and settlement matrix.</p>
+    <p class="text-secondary-color">Yearly billing = 12 × monthly rate (no discount, billed once a year). All plans include core trip wallet, expense splitting, balance calculation, and settlement matrix.</p>
     <p>Need a custom plan? <a href="{% url 'my_complaints' %}">Contact us</a>.</p>
   </div>
 </section>
@@ -70,4 +77,49 @@
   <p>Travel Together. Split Fairly. Never Fight Over Bills.</p>
   <p style="opacity: 0.6; font-size: 0.85rem;">© 2026 Trip Wallet · Demo Payment System · Educational use only</p>
 </footer>
+
+<script>
+let currentCycle = 'monthly';
+
+function setCycle(cycle) {
+  currentCycle = cycle;
+  // Toggle button styles
+  const monthlyBtn = document.getElementById('cycle-monthly');
+  const yearlyBtn = document.getElementById('cycle-yearly');
+  if (cycle === 'monthly') {
+    monthlyBtn.style.background = 'var(--primary)';
+    monthlyBtn.style.color = '#fff';
+    yearlyBtn.style.background = 'transparent';
+    yearlyBtn.style.color = 'var(--text-primary)';
+  } else {
+    yearlyBtn.style.background = 'var(--primary)';
+    yearlyBtn.style.color = '#fff';
+    monthlyBtn.style.background = 'transparent';
+    monthlyBtn.style.color = 'var(--text-primary)';
+  }
+
+  // Update displayed prices
+  document.querySelectorAll('.price-amount').forEach(el => {
+    const m = parseFloat(el.getAttribute('data-monthly')) || 0;
+    const y = parseFloat(el.getAttribute('data-yearly')) || (m * 12);
+    el.textContent = (cycle === 'yearly') ? y.toLocaleString('en-IN') : m.toLocaleString('en-IN');
+  });
+  document.querySelectorAll('.cycle-suffix').forEach(el => {
+    el.textContent = (cycle === 'yearly') ? '/year' : '/month';
+  });
+  // Update CTA amount
+  document.querySelectorAll('.cta-amount').forEach(el => {
+    const card = el.closest('.tw-card');
+    if (!card) return;
+    const m = parseFloat(card.querySelector('.price-amount')?.getAttribute('data-monthly')) || 0;
+    const y = parseFloat(card.querySelector('.price-amount')?.getAttribute('data-yearly')) || (m * 12);
+    el.textContent = (cycle === 'yearly') ? y.toLocaleString('en-IN') : m.toLocaleString('en-IN');
+  });
+  // Update checkout links
+  document.querySelectorAll('.checkout-link').forEach(a => {
+    const base = a.getAttribute('data-checkout-base');
+    a.href = base + '?billing=' + cycle;
+  });
+}
+</script>
 {% endblock %}

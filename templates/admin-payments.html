@@ -13,13 +13,14 @@
 <div class="tw-card mb-4">
   <h3 class="section-title">All Transactions (Demo Mode)</h3>
   <table class="tw-table tw-datatable">
-    <thead><tr><th>TXN ID</th><th>User</th><th>Plan</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
+    <thead><tr><th>TXN ID</th><th>User</th><th>Plan</th><th>Cycle</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th><th>Invoice</th></tr></thead>
     <tbody>
       {% for p in payments %}
       <tr>
         <td><code>{{ p.transaction_id }}</code></td>
         <td>{{ p.user.get_display_name }}<br><small class="text-secondary-color">{{ p.user.user_type }}</small></td>
         <td>{{ p.plan.icon }} {{ p.plan.name }}</td>
+        <td>{{ p.get_billing_cycle_display }}</td>
         <td><strong>₹{{ p.amount|floatformat:2 }}</strong></td>
         <td>{{ p.get_payment_method_display }}</td>
         <td>
@@ -28,6 +29,7 @@
           {% else %}<span class="status-badge status-in_progress">{{ p.status }}</span>{% endif %}
         </td>
         <td>{{ p.created_at|date:"d M Y H:i" }}</td>
+        <td>{% if p.status == 'success' %}<a href="{% url 'invoice_download' p.payment_id %}" class="btn btn-success btn-sm">📄</a>{% else %}—{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>

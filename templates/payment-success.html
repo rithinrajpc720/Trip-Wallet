@@ -15,6 +15,7 @@
     <div class="flex justify-between mb-2"><span class="text-secondary-color">Plan</span><strong>{{ payment.plan.icon }} {{ payment.plan.name }}</strong></div>
     <div class="flex justify-between mb-2"><span class="text-secondary-color">Amount</span><strong style="color: var(--success); font-size: 1.2rem;">₹{{ payment.amount|floatformat:2 }}</strong></div>
     <div class="flex justify-between mb-2"><span class="text-secondary-color">Method</span><strong>{{ payment.get_payment_method_display }}</strong></div>
+    <div class="flex justify-between mb-2"><span class="text-secondary-color">Billing Cycle</span><strong>{{ payment.get_billing_cycle_display }}</strong></div>
     {% if payment.card_last4 %}<div class="flex justify-between mb-2"><span class="text-secondary-color">Card</span><strong>•••• {{ payment.card_last4 }}</strong></div>{% endif %}
     {% if payment.upi_id %}<div class="flex justify-between mb-2"><span class="text-secondary-color">UPI ID</span><strong>{{ payment.upi_id }}</strong></div>{% endif %}
     <div class="flex justify-between mb-2"><span class="text-secondary-color">Date</span><strong>{{ payment.completed_at|date:"d M Y, H:i" }}</strong></div>
@@ -25,8 +26,8 @@
 
   <div class="flex gap-2" style="justify-content: center;">
     <a href="{% url 'subscription_manage' %}" class="btn btn-orange">View Subscription</a>
+    <a href="{% url 'invoice_download' payment.payment_id %}" class="btn btn-success">📄 Download Invoice (PDF)</a>
     <a href="{% url 'payment_history' %}" class="btn btn-outline-orange">Payment History</a>
-    <button onclick="window.print()" class="btn btn-outline-orange">🖨️ Print Receipt</button>
   </div>
 
   <p class="text-secondary-color mt-4" style="font-size: 0.85rem;">
