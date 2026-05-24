@@ -19,6 +19,7 @@ urlpatterns = [
     path('complaints/', include('complaints.urls')),
     path('feedback/', include('feedback.urls')),
     path('chatbot/', include('chatbot.urls')),
+    path('payments/', include('payments.urls')),
 ]
 
 if settings.DEBUG:

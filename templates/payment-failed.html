@@ -1,0 +1,29 @@
+{% extends '_app_layout.html' %}
+{% block title %}Payment Failed — Trip Wallet{% endblock %}
+{% block content %}
+{% with active='subscription' %}{% endwith %}
+
+<div class="tw-card text-center" style="max-width: 600px; margin: 60px auto; padding: 48px; border-top-color: var(--danger);">
+  <div style="font-size: 5rem;">❌</div>
+  <h1 style="color: var(--danger); margin: 16px 0;">Payment Failed</h1>
+  <p class="text-secondary-color" style="font-size: 1.15rem;">{{ payment.notes|default:"Something went wrong. Your card was not charged." }}</p>
+
+  <hr style="margin: 32px 0;">
+
+  <div style="text-align: left; max-width: 400px; margin: 0 auto;">
+    <div class="flex justify-between mb-2"><span class="text-secondary-color">Transaction ID</span><strong>{{ payment.transaction_id }}</strong></div>
+    <div class="flex justify-between mb-2"><span class="text-secondary-color">Plan attempted</span><strong>{{ payment.plan.name }}</strong></div>
+    <div class="flex justify-between mb-2"><span class="text-secondary-color">Amount</span><strong>₹{{ payment.amount|floatformat:2 }}</strong></div>
+    <div class="flex justify-between mb-2"><span class="text-secondary-color">Status</span><span class="status-badge status-open">FAILED</span></div>
+  </div>
+
+  <hr style="margin: 32px 0;">
+
+  <p>This is a <strong>demo payment system</strong> with a 10% random failure rate to simulate real-world payment errors.</p>
+
+  <div class="flex gap-2" style="justify-content: center;">
+    <a href="{% url 'checkout' payment.plan.plan_id %}" class="btn btn-orange">🔄 Try Again</a>
+    <a href="{% url 'pricing' %}" class="btn btn-outline-orange">← Back to Pricing</a>
+  </div>
+</div>
+{% endblock %}

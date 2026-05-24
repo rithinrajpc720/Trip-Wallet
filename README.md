@@ -9,6 +9,8 @@ A SaaS-level Django web application for travel budget management and group expen
 ## ✨ Features
 
 - 🎯 **Smart Expense Splitting** — Equal, percentage, custom, or solo splits with real-time preview
+- 💳 **Demo Payment System** — Card + UPI flows with 3 subscription tiers (Free, Pro ₹499, Premium ₹1499)
+- 💎 **Subscription Plans** — Free / Pro / Premium with feature gating, auto-renewal, cancellation
 - 💰 **Category Budgets** — 10 travel categories with color-coded progress bars
 - ⚖️ **Real-Time Balances** — Per-trip and aggregate balance calculations
 - 🤝 **Debt Simplification** — Greedy algorithm minimizes the number of settlement transactions
@@ -117,6 +119,7 @@ Trip-Wallet/
 ├── complaints/          # Complaint system
 ├── feedback/            # Platform feedback
 ├── chatbot/             # Trip AI (Gemini)
+├── payments/            # Demo payment system + subscriptions
 ├── templates/           # 33+ HTML templates
 ├── static/
 │   ├── css/style.css    # Wanderlust Finance design
@@ -175,6 +178,42 @@ To enable real AI:
 # .env
 GEMINI_API_KEY=your_key_here
 ```
+
+---
+
+## 💳 Demo Payment System
+
+Trip Wallet ships with a **fully functional but simulated** payment processor — no real money or third-party gateway involved.
+
+### Subscription Tiers
+
+| Plan | Price (INR/30d) | Trips | Participants | AI | Analytics | PDF | Priority Support |
+|------|-----------------|-------|--------------|----|-----------| ----|------------------|
+| **Free** ✈️ | ₹0 | 1 | 5 | ❌ | ❌ | ❌ | ❌ |
+| **Pro** 🗺️ | ₹499 | 10 | 25 | ✅ | ✅ | ❌ | ❌ |
+| **Premium** 👑 | ₹1499 | ∞ | ∞ | ✅ | ✅ | ✅ | ✅ |
+
+### Payment Flow
+
+1. Visit `/payments/pricing/` → choose a plan
+2. Free → activates instantly. Paid → `/payments/checkout/<plan_id>/`
+3. Pick **Card** (any 13–19 digit number, any expiry, any CVV) or **UPI** (any `name@bank` ID)
+4. Submit → 90% simulated success rate (10% failure for testing the failed-payment flow)
+5. On success: subscription activated, redirect to `/payments/success/<id>/`
+6. View history at `/payments/history/`, manage at `/payments/subscription/`
+
+### Security & Compliance Notes
+
+- ✅ Card numbers are **never stored** beyond the last 4 digits
+- ✅ CVV is never persisted
+- ✅ All payment records flagged `is_demo=True` in DB
+- ✅ Clear "DEMO" banners on every payment screen
+- ⚠️ This is **not** PCI-DSS compliant and **must not** be used to process real cards
+
+### Admin Tools
+
+- `/payments/admin/all/` — view all transactions, revenue (demo), success/fail counts
+- `/payments/admin/subscriptions/` — view all user subscriptions, expiries, auto-renew status
 
 ---
 

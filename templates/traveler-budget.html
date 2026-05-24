@@ -25,7 +25,8 @@
   <!-- Remaining counter -->
   <div class="text-center mt-4">
     <div class="text-secondary-color">Remaining Budget</div>
-    <div class="balance-display {% if c.budget|floatformat:0|add:0 > c.total_spent|floatformat:0|add:0 %}positive{% else %}negative{% endif %}" data-countup="{{ c.budget|add:'-1'|floatformat:0|default:'0' }}">₹0</div>
+    <div class="balance-display {% if c.over_budget %}negative{% else %}positive{% endif %}" data-countup="{{ c.remaining|floatformat:0 }}" data-prefix="₹">₹{{ c.remaining|floatformat:0 }}</div>
+    {% if c.over_budget %}<small class="text-danger-strong">⚠️ Over budget by ₹{{ c.total_spent|add:c.budget|cut:'-'|floatformat:0 }}</small>{% endif %}
   </div>
 
   {% if c.days_to_exceed %}

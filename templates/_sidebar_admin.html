@@ -11,6 +11,8 @@
   <a href="{% url 'admin_trips' %}" class="nav-item {% if active == 'trips' %}active{% endif %}"><span class="icon">🗺️</span> Trip Monitor</a>
   <a href="{% url 'admin_complaints' %}" class="nav-item {% if active == 'complaints' %}active{% endif %}"><span class="icon">📩</span> Complaints</a>
   <a href="{% url 'admin_feedback' %}" class="nav-item {% if active == 'feedback' %}active{% endif %}"><span class="icon">⭐</span> Feedback</a>
+  <a href="{% url 'admin_payments' %}" class="nav-item {% if active == 'payments' %}active{% endif %}"><span class="icon">💳</span> Payments</a>
+  <a href="{% url 'admin_subscriptions' %}" class="nav-item {% if active == 'subscriptions' %}active{% endif %}"><span class="icon">💎</span> Subscriptions</a>
   <a href="{% url 'admin_cleansing' %}" class="nav-item {% if active == 'cleansing' %}active{% endif %}"><span class="icon">🗑️</span> DB Cleansing</a>
   <a href="{% url 'logout' %}" class="nav-item"><span class="icon">🚪</span> Logout</a>
 </aside>

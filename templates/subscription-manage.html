@@ -1,0 +1,109 @@
+{% extends '_app_layout.html' %}
+{% block title %}My Subscription — Trip Wallet{% endblock %}
+{% block content %}
+{% with active='subscription' %}{% endwith %}
+
+<h1 class="page-title">💎 My Subscription</h1>
+
+<!-- Current subscription -->
+{% if current_sub %}
+<div class="tw-card mb-4" style="border-top-color: {{ current_sub.plan.color }};">
+  <div class="flex justify-between items-center">
+    <div>
+      <span class="status-badge status-active">ACTIVE</span>
+      <h2 style="margin: 8px 0; color: {{ current_sub.plan.color }};">{{ current_sub.plan.icon }} {{ current_sub.plan.name }}</h2>
+      <p class="text-secondary-color">{{ current_sub.plan.description }}</p>
+    </div>
+    <div class="text-end">
+      <div style="font-family: 'Nunito'; font-size: 2.4rem; font-weight: 800; color: {{ current_sub.plan.color }};">₹{{ current_sub.plan.price_inr|floatformat:0 }}</div>
+      <small class="text-secondary-color">/{{ current_sub.plan.duration_days }} days</small>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="grid-3">
+    <div>
+      <div class="text-secondary-color">Started</div>
+      <strong>{{ current_sub.started_at|date:"d M Y" }}</strong>
+    </div>
+    <div>
+      <div class="text-secondary-color">Expires</div>
+      <strong>{{ current_sub.expires_at|date:"d M Y" }}</strong>
+    </div>
+    <div>
+      <div class="text-secondary-color">Days Remaining</div>
+      <strong style="color: var(--accent); font-size: 1.4rem;">{{ current_sub.days_remaining }} days</strong>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="flex gap-2">
+    <a href="{% url 'pricing' %}" class="btn btn-orange">⬆️ Upgrade Plan</a>
+    <a href="{% url 'payment_history' %}" class="btn btn-outline-orange">📋 Payment History</a>
+    {% if not current_sub.plan.is_free %}
+    <form method="post" action="{% url 'subscription_cancel' %}" style="display: inline;">{% csrf_token %}
+      <button class="btn btn-danger" data-confirm="Cancel subscription? Access continues until expiry, but will not auto-renew.">✕ Cancel</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<div class="tw-card mb-4 text-center" style="padding: 40px;">
+  <div style="font-size: 4rem;">📭</div>
+  <h3>No Active Subscription</h3>
+  <p class="text-secondary-color">You're currently on the implicit Free tier. Upgrade for more features!</p>
+  <a href="{% url 'pricing' %}" class="btn btn-orange">View Plans</a>
+</div>
+{% endif %}
+
+<!-- Plan comparison -->
+<div class="tw-card mb-4">
+  <h3 class="section-title">All Plans</h3>
+  <div class="grid-cards" style="margin-top: 16px;">
+    {% for plan in plans %}
+    <div class="tw-card no-accent" style="border-left: 4px solid {{ plan.color }}; padding: 20px;">
+      <div class="flex justify-between items-center mb-2">
+        <h4 style="margin: 0;">{{ plan.icon }} {{ plan.name }}</h4>
+        {% if current_sub and current_sub.plan.plan_id == plan.plan_id %}<span class="status-badge status-resolved">CURRENT</span>{% endif %}
+      </div>
+      <div style="font-family: 'Nunito'; font-size: 1.6rem; font-weight: 800; color: {{ plan.color }};">₹{{ plan.price_inr|floatformat:0 }}<small style="font-weight: 600; font-size: 0.8rem; color: var(--text-secondary);">/{{ plan.duration_days }} days</small></div>
+      <ul style="list-style: none; padding: 0; margin: 12px 0; font-size: 0.85rem;">
+        <li>{% if plan.max_active_trips < 0 %}Unlimited trips{% else %}{{ plan.max_active_trips }} trip{{ plan.max_active_trips|pluralize }}{% endif %}</li>
+        <li>{% if plan.has_ai_assistant %}✓{% else %}✗{% endif %} AI Assistant</li>
+        <li>{% if plan.has_advanced_analytics %}✓{% else %}✗{% endif %} Advanced Analytics</li>
+        <li>{% if plan.has_priority_support %}✓{% else %}✗{% endif %} Priority Support</li>
+      </ul>
+      {% if not current_sub or current_sub.plan.plan_id != plan.plan_id %}
+        <a href="{% url 'checkout' plan.plan_id %}" class="btn btn-outline-orange w-100 btn-sm">{% if plan.is_free %}Switch to Free{% else %}Subscribe{% endif %}</a>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Subscription history -->
+<div class="tw-card">
+  <h3 class="section-title">Subscription History</h3>
+  <table class="tw-table">
+    <thead><tr><th>Plan</th><th>Started</th><th>Expires</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for s in history %}
+      <tr>
+        <td>{{ s.plan.icon }} {{ s.plan.name }} (₹{{ s.plan.price_inr|floatformat:0 }})</td>
+        <td>{{ s.started_at|date:"d M Y" }}</td>
+        <td>{{ s.expires_at|date:"d M Y" }}</td>
+        <td>
+          {% if s.is_active %}<span class="status-badge status-active">ACTIVE</span>
+          {% elif s.cancelled_at %}<span class="status-badge status-archived">CANCELLED</span>
+          {% else %}<span class="status-badge status-completed">EXPIRED</span>{% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" style="text-align: center;">No subscription history yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

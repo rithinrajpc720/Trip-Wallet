@@ -33,5 +33,36 @@
   {"model": "admin_panel.budgettemplate", "pk": 1, "fields": {"name": "Weekend Getaway", "description": "Short 2-3 day domestic trip", "suggested_amount": 15000.0, "duration_days": 3, "is_active": true}},
   {"model": "admin_panel.budgettemplate", "pk": 2, "fields": {"name": "Domestic Week", "description": "Week-long trip within India", "suggested_amount": 40000.0, "duration_days": 7, "is_active": true}},
   {"model": "admin_panel.budgettemplate", "pk": 3, "fields": {"name": "International Short", "description": "5-7 day international trip", "suggested_amount": 100000.0, "duration_days": 7, "is_active": true}},
-  {"model": "admin_panel.budgettemplate", "pk": 4, "fields": {"name": "Backpacker Month", "description": "Budget month-long backpacking", "suggested_amount": 80000.0, "duration_days": 30, "is_active": true}}
+  {"model": "admin_panel.budgettemplate", "pk": 4, "fields": {"name": "Backpacker Month", "description": "Budget month-long backpacking", "suggested_amount": 80000.0, "duration_days": 30, "is_active": true}},
+
+  {"model": "payments.subscriptionplan", "pk": 1, "fields": {
+    "code": "FREE", "name": "Free", "price_inr": 0.0, "duration_days": 365,
+    "max_active_trips": 1, "max_participants_per_trip": 5,
+    "has_ai_assistant": false, "has_advanced_analytics": false,
+    "has_priority_support": false, "has_pdf_export": false, "has_csv_export": true,
+    "color": "#06D6A0", "icon": "✈️",
+    "description": "Perfect for solo travelers and casual trip splitters.",
+    "features_json": "[\"Equal/percentage/custom splits\", \"Real-time balance tracking\", \"Settlement matrix\", \"6-digit join codes\"]",
+    "is_active": true, "sort_order": 1
+  }},
+  {"model": "payments.subscriptionplan", "pk": 2, "fields": {
+    "code": "PRO", "name": "Pro", "price_inr": 499.0, "duration_days": 30,
+    "max_active_trips": 10, "max_participants_per_trip": 25,
+    "has_ai_assistant": true, "has_advanced_analytics": true,
+    "has_priority_support": false, "has_pdf_export": false, "has_csv_export": true,
+    "color": "#FF6B35", "icon": "🗺️",
+    "description": "For frequent travelers and small group leaders.",
+    "features_json": "[\"AI Travel Assistant (Gemini)\", \"Advanced charts & forecasts\", \"Multi-currency tracking\", \"Email reminders\"]",
+    "is_active": true, "sort_order": 2
+  }},
+  {"model": "payments.subscriptionplan", "pk": 3, "fields": {
+    "code": "PREMIUM", "name": "Premium", "price_inr": 1499.0, "duration_days": 30,
+    "max_active_trips": -1, "max_participants_per_trip": -1,
+    "has_ai_assistant": true, "has_advanced_analytics": true,
+    "has_priority_support": true, "has_pdf_export": true, "has_csv_export": true,
+    "color": "#003566", "icon": "👑",
+    "description": "Unlimited everything for tour operators and power users.",
+    "features_json": "[\"Unlimited trips & participants\", \"Priority 24/7 support\", \"PDF report generation\", \"Custom branding\", \"API access (coming soon)\"]",
+    "is_active": true, "sort_order": 3
+  }}
 ]

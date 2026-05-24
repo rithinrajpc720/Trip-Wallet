@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     'complaints',
     'feedback',
     'chatbot',
+    'payments',
 ]
 
 MIDDLEWARE = [

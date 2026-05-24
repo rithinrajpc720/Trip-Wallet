@@ -14,6 +14,9 @@
   <a href="{% url 'chatbot' %}" class="nav-item {% if active == 'ai' %}active{% endif %}"><span class="icon">🤖</span> AI Assistant</a>
   <a href="{% url 'my_complaints' %}" class="nav-item {% if active == 'complaints' %}active{% endif %}"><span class="icon">📩</span> Complaints</a>
   <a href="{% url 'my_feedback' %}" class="nav-item {% if active == 'feedback' %}active{% endif %}"><span class="icon">⭐</span> Feedback</a>
+  <a href="{% url 'subscription_manage' %}" class="nav-item {% if active == 'subscription' %}active{% endif %}"><span class="icon">💎</span> Subscription
+    {% if current_subscription %}<span class="badge" style="background: var(--secondary); color: var(--primary);">{{ current_subscription.plan.code }}</span>{% else %}<span class="badge">FREE</span>{% endif %}
+  </a>
   <a href="{% url 'traveler_profile' %}" class="nav-item {% if active == 'profile' %}active{% endif %}"><span class="icon">👤</span> Profile</a>
   <a href="{% url 'logout' %}" class="nav-item"><span class="icon">🚪</span> Logout</a>
 </aside>

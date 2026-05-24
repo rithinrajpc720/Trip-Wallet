@@ -1,0 +1,31 @@
+{% extends '_app_layout.html' %}
+{% block title %}Subscriptions — Admin{% endblock %}
+{% block content %}
+{% with active='subscriptions' %}{% endwith %}
+<h1 class="page-title">💎 User Subscriptions</h1>
+
+<div class="tw-card">
+  <table class="tw-table tw-datatable">
+    <thead><tr><th>ID</th><th>User</th><th>Plan</th><th>Started</th><th>Expires</th><th>Status</th><th>Auto-Renew</th></tr></thead>
+    <tbody>
+      {% for s in subs %}
+      <tr>
+        <td>{{ s.subscription_id }}</td>
+        <td>{{ s.user.get_display_name }}<br><small class="text-secondary-color">{{ s.user.username }} ({{ s.user.user_type }})</small></td>
+        <td>{{ s.plan.icon }} {{ s.plan.name }}</td>
+        <td>{{ s.started_at|date:"d M Y" }}</td>
+        <td>{{ s.expires_at|date:"d M Y" }}</td>
+        <td>
+          {% if s.is_active %}<span class="status-badge status-active">ACTIVE</span>
+          {% elif s.cancelled_at %}<span class="status-badge status-archived">CANCELLED</span>
+          {% else %}<span class="status-badge status-completed">EXPIRED</span>{% endif %}
+        </td>
+        <td>{% if s.auto_renew %}🔄 Yes{% else %}— No{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" style="text-align: center;">No subscriptions yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

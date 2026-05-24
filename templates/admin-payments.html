@@ -1,0 +1,51 @@
+{% extends '_app_layout.html' %}
+{% block title %}Payments — Admin{% endblock %}
+{% block content %}
+{% with active='payments' %}{% endwith %}
+<h1 class="page-title">💳 Platform Payments</h1>
+
+<div class="grid-3 mb-4">
+  <div class="tw-card kpi-card kpi-success"><div class="kpi-label">Total Revenue (Demo)</div><div class="kpi-value" data-countup="{{ total_revenue|floatformat:0 }}" data-prefix="₹">0</div></div>
+  <div class="tw-card kpi-card"><div class="kpi-label">Successful Payments</div><div class="kpi-value" data-countup="{{ success_count }}">0</div></div>
+  <div class="tw-card kpi-card kpi-danger"><div class="kpi-label">Failed Payments</div><div class="kpi-value" data-countup="{{ failed_count }}">0</div></div>
+</div>
+
+<div class="tw-card mb-4">
+  <h3 class="section-title">All Transactions (Demo Mode)</h3>
+  <table class="tw-table tw-datatable">
+    <thead><tr><th>TXN ID</th><th>User</th><th>Plan</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
+    <tbody>
+      {% for p in payments %}
+      <tr>
+        <td><code>{{ p.transaction_id }}</code></td>
+        <td>{{ p.user.get_display_name }}<br><small class="text-secondary-color">{{ p.user.user_type }}</small></td>
+        <td>{{ p.plan.icon }} {{ p.plan.name }}</td>
+        <td><strong>₹{{ p.amount|floatformat:2 }}</strong></td>
+        <td>{{ p.get_payment_method_display }}</td>
+        <td>
+          {% if p.status == 'success' %}<span class="status-badge status-resolved">✓ {{ p.status }}</span>
+          {% elif p.status == 'failed' %}<span class="status-badge status-open">✕ {{ p.status }}</span>
+          {% else %}<span class="status-badge status-in_progress">{{ p.status }}</span>{% endif %}
+        </td>
+        <td>{{ p.created_at|date:"d M Y H:i" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="tw-card">
+  <h3 class="section-title">Active Subscription Plans</h3>
+  <div class="grid-cards">
+    {% for plan in plans %}
+    <div class="tw-card" style="border-top-color: {{ plan.color }};">
+      <h4>{{ plan.icon }} {{ plan.name }}</h4>
+      <div style="font-family: 'Nunito'; font-size: 1.6rem; font-weight: 800; color: {{ plan.color }};">₹{{ plan.price_inr|floatformat:0 }}</div>
+      <small class="text-secondary-color">{{ plan.duration_days }}-day cycle</small>
+      <p class="mt-2">{{ plan.description }}</p>
+      <small>{% if plan.is_active %}<span class="status-badge status-active">Active</span>{% else %}<span class="status-badge status-archived">Inactive</span>{% endif %}</small>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

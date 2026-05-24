@@ -4,6 +4,7 @@
     {% if current_user %}
       <span style="color: rgba(255,255,255,0.8);">Hi, {{ current_display_name }}</span>
     {% else %}
+      <a href="{% url 'pricing' %}">Pricing</a>
       <a href="{% url 'traveler_login' %}">Traveler</a>
       <a href="{% url 'coordinator_login' %}">Coordinator</a>
     {% endif %}

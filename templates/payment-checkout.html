@@ -1,0 +1,130 @@
+{% extends '_app_layout.html' %}
+{% block title %}Checkout — {{ plan.name }}{% endblock %}
+{% block content %}
+{% with active='subscription' %}{% endwith %}
+
+<h1 class="page-title">💳 Checkout</h1>
+
+<div class="tw-card left-accent mb-4" style="border-left-color: var(--secondary); background: rgba(255, 209, 102, 0.1);">
+  <strong>⚠️ DEMO PAYMENT SYSTEM</strong> — No real money will be charged. Use any test card details (e.g. <code>4111 1111 1111 1111</code>, any expiry, any CVV).
+  Card numbers are not stored beyond the last 4 digits.
+</div>
+
+<div class="grid-2" style="grid-template-columns: 1fr 380px;">
+  <div class="tw-card">
+    <h3 class="section-title">Payment Details</h3>
+
+    <!-- Method tabs -->
+    <div class="flex gap-2 mb-4">
+      <a href="?method=card" class="btn {% if method == 'card' %}btn-orange{% else %}btn-outline-orange{% endif %} btn-sm">💳 Card</a>
+      <a href="?method=upi" class="btn {% if method == 'upi' %}btn-orange{% else %}btn-outline-orange{% endif %} btn-sm">📱 UPI</a>
+    </div>
+
+    {% if method == 'upi' %}
+      <form method="post" action="{% url 'process_payment' plan.plan_id %}">
+        {% csrf_token %}
+        <input type="hidden" name="payment_method" value="upi">
+        <div class="mb-2">
+          <label class="form-label">UPI ID</label>
+          {{ upi_form.upi_id }}
+          {% if upi_form.upi_id.errors %}<small class="text-danger-strong">{{ upi_form.upi_id.errors.0 }}</small>{% endif %}
+        </div>
+        <div class="mb-4 text-secondary-color">
+          <small>Demo: any valid-looking UPI ID will work (e.g. <code>demo@oksbi</code>, <code>test@upi</code>).</small>
+        </div>
+        <div class="mb-4">
+          <label><input type="checkbox" name="auto_renew"> Enable auto-renewal (demo)</label>
+        </div>
+        <button type="submit" class="btn btn-orange w-100" style="font-size: 1.1rem;">
+          📱 Pay ₹{{ plan.price_inr|floatformat:0 }} via UPI
+        </button>
+      </form>
+    {% else %}
+      <form method="post" action="{% url 'process_payment' plan.plan_id %}" id="card-form">
+        {% csrf_token %}
+        <input type="hidden" name="payment_method" value="card">
+        <div class="mb-2">
+          <label class="form-label">Cardholder Name</label>
+          {{ card_form.card_holder }}
+          {% if card_form.card_holder.errors %}<small class="text-danger-strong">{{ card_form.card_holder.errors.0 }}</small>{% endif %}
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Card Number</label>
+          {{ card_form.card_number }}
+          {% if card_form.card_number.errors %}<small class="text-danger-strong">{{ card_form.card_number.errors.0 }}</small>{% endif %}
+        </div>
+        <div class="grid-2">
+          <div class="mb-2">
+            <label class="form-label">Expiry (MM/YY)</label>
+            {{ card_form.expiry }}
+            {% if card_form.expiry.errors %}<small class="text-danger-strong">{{ card_form.expiry.errors.0 }}</small>{% endif %}
+          </div>
+          <div class="mb-2">
+            <label class="form-label">CVV</label>
+            {{ card_form.cvv }}
+            {% if card_form.cvv.errors %}<small class="text-danger-strong">{{ card_form.cvv.errors.0 }}</small>{% endif %}
+          </div>
+        </div>
+        <div class="mb-4">
+          <label><input type="checkbox" name="auto_renew"> Enable auto-renewal (demo)</label>
+        </div>
+
+        <div class="mb-4 text-secondary-color">
+          <small>🔒 Demo mode — card numbers, expiry, and CVV are validated client-side only. <strong>Last 4 digits</strong> are stored for receipts; full numbers are discarded.</small>
+        </div>
+
+        <button type="submit" class="btn btn-orange w-100" style="font-size: 1.1rem;">
+          💳 Pay ₹{{ plan.price_inr|floatformat:0 }}
+        </button>
+      </form>
+    {% endif %}
+  </div>
+
+  <!-- Order summary -->
+  <div class="tw-card" style="border-top-color: {{ plan.color }};">
+    <h3 class="section-title">Order Summary</h3>
+    <div style="font-size: 3rem; text-align: center;">{{ plan.icon }}</div>
+    <h2 class="text-center" style="color: {{ plan.color }};">{{ plan.name }} Plan</h2>
+    <p class="text-center text-secondary-color">{{ plan.description }}</p>
+
+    <hr>
+
+    <div class="flex justify-between mb-2"><span>Plan price</span><strong>₹{{ plan.price_inr|floatformat:2 }}</strong></div>
+    <div class="flex justify-between mb-2"><span>Duration</span><strong>{{ plan.duration_days }} days</strong></div>
+    <div class="flex justify-between mb-2"><span>Tax</span><strong>₹0.00 (demo)</strong></div>
+
+    <hr>
+
+    <div class="flex justify-between" style="font-size: 1.4rem;">
+      <strong>Total</strong>
+      <strong style="color: var(--accent);">₹{{ plan.price_inr|floatformat:2 }}</strong>
+    </div>
+
+    <p class="text-secondary-color mt-4" style="font-size: 0.85rem;">
+      <a href="{% url 'pricing' %}">← Change plan</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Auto-format card number with spaces
+const cardInput = document.querySelector('input[name="card_number"]');
+if (cardInput) {
+  cardInput.addEventListener('input', e => {
+    let v = e.target.value.replace(/\D/g, '').slice(0, 19);
+    e.target.value = v.match(/.{1,4}/g)?.join(' ') || v;
+  });
+}
+// Auto-format expiry
+const expInput = document.querySelector('input[name="expiry"]');
+if (expInput) {
+  expInput.addEventListener('input', e => {
+    let v = e.target.value.replace(/\D/g, '').slice(0, 4);
+    if (v.length >= 3) v = v.slice(0, 2) + '/' + v.slice(2);
+    e.target.value = v;
+  });
+}
+</script>
+{% endblock %}

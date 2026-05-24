@@ -346,6 +346,8 @@ def traveler_budget(request):
             'my_spent': my_spent,
             'total_spent': total_spent,
             'budget': t.total_budget,
+            'remaining': max(0, t.total_budget - total_spent),
+            'over_budget': total_spent > t.total_budget,
             'used_pct': t.get_budget_used_percent(),
             'cat_data': cat_data,
             'days_elapsed': days_elapsed,
