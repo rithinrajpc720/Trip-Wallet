@@ -1,0 +1,125 @@
+{% extends '_app_layout.html' %}
+{% block title %}Financial Parameters — Admin{% endblock %}
+{% block content %}
+{% with active='params' %}{% endwith %}
+<h1 class="page-title">⚙️ Financial Parameters</h1>
+
+<!-- Categories -->
+<div class="tw-card mb-4">
+  <div class="flex justify-between items-center mb-2">
+    <h3 class="section-title" style="margin:0;">Expense Categories</h3>
+    <button class="btn btn-orange" data-bs-toggle="modal" data-bs-target="#catModal">+ Add Category</button>
+  </div>
+  <table class="tw-table tw-datatable">
+    <thead><tr><th>ID</th><th>Icon</th><th>Name</th><th>Color</th><th>Description</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for c in categories %}
+      <tr>
+        <td>{{ c.category_id }}</td>
+        <td style="font-size:1.5rem;">{{ c.icon }}</td>
+        <td>{{ c.name }}</td>
+        <td><span style="display:inline-block; width:24px; height:24px; background:{{ c.color }}; border-radius: 4px; vertical-align: middle;"></span> {{ c.color }}</td>
+        <td>{{ c.description }}</td>
+        <td>
+          <form method="post" action="{% url 'category_delete' c.pk %}" style="display:inline;">{% csrf_token %}
+            <button class="btn btn-danger btn-sm" data-confirm="Delete this category?">🗑️</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Currencies -->
+<div class="tw-card mb-4">
+  <div class="flex justify-between items-center mb-2">
+    <h3 class="section-title" style="margin:0;">Currencies</h3>
+    <button class="btn btn-orange" data-bs-toggle="modal" data-bs-target="#curModal">+ Add Currency</button>
+  </div>
+  <table class="tw-table tw-datatable">
+    <thead><tr><th>ID</th><th>Code</th><th>Symbol</th><th>Name</th><th>Rate to INR</th><th>Active</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for c in currencies %}
+      <tr>
+        <td>{{ c.currency_id }}</td><td><strong>{{ c.code }}</strong></td><td>{{ c.symbol }}</td><td>{{ c.name }}</td>
+        <td>{{ c.exchange_rate_to_inr }}</td>
+        <td>{% if c.is_active %}<span class="status-badge status-active">Active</span>{% else %}<span class="status-badge status-archived">Inactive</span>{% endif %}</td>
+        <td>
+          <form method="post" action="{% url 'currency_delete' c.pk %}" style="display:inline;">{% csrf_token %}
+            <button class="btn btn-danger btn-sm" data-confirm="Remove?">🗑️</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Templates -->
+<div class="tw-card">
+  <div class="flex justify-between items-center mb-2">
+    <h3 class="section-title" style="margin:0;">Default Budget Templates</h3>
+    <button class="btn btn-orange" data-bs-toggle="modal" data-bs-target="#tplModal">+ Add Template</button>
+  </div>
+  <table class="tw-table tw-datatable">
+    <thead><tr><th>ID</th><th>Name</th><th>Description</th><th>Suggested Amount</th><th>Days</th><th>Active</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for t in templates %}
+      <tr>
+        <td>{{ t.template_id }}</td><td>{{ t.name }}</td><td>{{ t.description }}</td>
+        <td>₹{{ t.suggested_amount|floatformat:0 }}</td><td>{{ t.duration_days }}</td>
+        <td>{% if t.is_active %}<span class="status-badge status-active">Active</span>{% else %}<span class="status-badge status-archived">Off</span>{% endif %}</td>
+        <td>
+          <form method="post" action="{% url 'template_delete' t.pk %}" style="display:inline;">{% csrf_token %}
+            <button class="btn btn-danger btn-sm" data-confirm="Delete?">🗑️</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Modals -->
+<div class="modal fade" id="catModal" tabindex="-1"><div class="modal-dialog">
+  <form method="post" action="{% url 'category_create' %}" class="modal-content">{% csrf_token %}
+    <div class="modal-header"><h5 class="modal-title">Add Category</h5></div>
+    <div class="modal-body">
+      <div class="mb-2"><label class="form-label">Name</label><input class="form-control" name="name" required></div>
+      <div class="mb-2"><label class="form-label">Icon (emoji)</label><input class="form-control" name="icon" value="📦" maxlength="10"></div>
+      <div class="mb-2"><label class="form-label">Color</label><input class="form-control" name="color" type="color" value="#FF6B35"></div>
+      <div class="mb-2"><label class="form-label">Description</label><input class="form-control" name="description"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-orange">Add</button></div>
+  </form>
+</div></div>
+
+<div class="modal fade" id="curModal" tabindex="-1"><div class="modal-dialog">
+  <form method="post" action="{% url 'currency_create' %}" class="modal-content">{% csrf_token %}
+    <div class="modal-header"><h5 class="modal-title">Add Currency</h5></div>
+    <div class="modal-body">
+      <div class="mb-2"><label class="form-label">Code</label><input class="form-control" name="code" required maxlength="5"></div>
+      <div class="mb-2"><label class="form-label">Symbol</label><input class="form-control" name="symbol" required maxlength="5"></div>
+      <div class="mb-2"><label class="form-label">Name</label><input class="form-control" name="name"></div>
+      <div class="mb-2"><label class="form-label">Rate to INR</label><input class="form-control" name="exchange_rate_to_inr" type="number" step="0.0001" value="1.0"></div>
+      <div class="mb-2"><label><input type="checkbox" name="is_active" checked> Active</label></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-orange">Add</button></div>
+  </form>
+</div></div>
+
+<div class="modal fade" id="tplModal" tabindex="-1"><div class="modal-dialog">
+  <form method="post" action="{% url 'template_create' %}" class="modal-content">{% csrf_token %}
+    <div class="modal-header"><h5 class="modal-title">Add Budget Template</h5></div>
+    <div class="modal-body">
+      <div class="mb-2"><label class="form-label">Name</label><input class="form-control" name="name" required></div>
+      <div class="mb-2"><label class="form-label">Description</label><input class="form-control" name="description"></div>
+      <div class="mb-2"><label class="form-label">Suggested Amount (₹)</label><input class="form-control" name="suggested_amount" type="number" step="0.01" value="0"></div>
+      <div class="mb-2"><label class="form-label">Duration (days)</label><input class="form-control" name="duration_days" type="number" value="7"></div>
+      <div class="mb-2"><label><input type="checkbox" name="is_active" checked> Active</label></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-orange">Add</button></div>
+  </form>
+</div></div>
+{% endblock %}

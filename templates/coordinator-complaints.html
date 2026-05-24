@@ -1,0 +1,36 @@
+{% extends '_app_layout.html' %}
+{% block title %}My Complaints — Coordinator{% endblock %}
+{% block content %}
+{% with active='complaints' %}{% endwith %}
+<h1 class="page-title">📩 My Complaints</h1>
+<div class="grid-2 mb-4">
+  <div class="tw-card">
+    <h3 class="section-title">Submit Complaint</h3>
+    <form method="post">{% csrf_token %}
+      <div class="mb-2"><label class="form-label">Subject</label>{{ form.subject }}</div>
+      <div class="mb-4"><label class="form-label">Description</label>{{ form.description }}</div>
+      <button class="btn btn-orange">Submit</button>
+    </form>
+  </div>
+  <div class="tw-card">
+    <h3 class="section-title">My Submissions</h3>
+    <table class="tw-table">
+      <thead><tr><th>Subject</th><th>Status</th><th>When</th></tr></thead>
+      <tbody>
+        {% for c in complaints %}
+        <tr>
+          <td>{{ c.subject }}</td>
+          <td><span class="status-badge status-{{ c.status }}">{{ c.get_status_display }}</span></td>
+          <td>{{ c.created_at|date:"d M" }}</td>
+        </tr>
+        {% if c.response %}
+        <tr><td colspan="3" style="background: var(--surface); padding: 8px;"><strong>Admin Response:</strong> {{ c.response }}</td></tr>
+        {% endif %}
+        {% empty %}
+        <tr><td colspan="3" style="text-align:center;">No complaints filed.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

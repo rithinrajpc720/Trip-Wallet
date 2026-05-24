@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up as Traveler — Trip Wallet{% endblock %}
+{% block content %}
+<div class="auth-split">
+  <div class="auth-panel-left">
+    <div class="auth-content">
+      <div class="compass-anim">🧭</div>
+      <h1>Begin Your Journey</h1>
+      <p>Join thousands of travelers who never fight over bills again. Track every expense, split fairly, and focus on what matters: the adventure.</p>
+      <span class="passport-stamp">✈️ NEW TRAVELER</span>
+    </div>
+  </div>
+  <div class="auth-panel-right">
+    <form method="post" class="auth-form-card">
+      {% csrf_token %}
+      <h2>✈️ Create Traveler Account</h2>
+      <p class="text-secondary-color">Already a member? <a href="{% url 'traveler_login' %}">Sign in</a></p>
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <div class="mb-2"><label class="form-label">Full Name</label>{{ form.full_name }}</div>
+      <div class="mb-2"><label class="form-label">Username</label>{{ form.username }}</div>
+      <div class="mb-2"><label class="form-label">Email</label>{{ form.email }}</div>
+      <div class="mb-2">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" required minlength="6" data-password-meter="#pw-meter" id="id_password">
+        <div style="height: 6px; background: var(--border); border-radius: 3px; margin-top: 6px; overflow: hidden;">
+          <div id="pw-meter" style="height:100%; width:0; transition: width 0.3s;"></div>
+        </div>
+        <small class="strength-label text-secondary-color"></small>
+      </div>
+      <div class="mb-2"><label class="form-label">Confirm Password</label>{{ form.confirm_password }}</div>
+      <div class="mb-2"><label class="form-label">Phone</label>{{ form.phone }}</div>
+      <div class="mb-2"><label class="form-label">Home City</label>{{ form.home_city }}</div>
+      <div class="mb-4"><label class="form-label">Preferred Currency</label>
+        <select name="preferred_currency" class="form-select">
+          <option value="INR">₹ INR — Indian Rupee</option>
+          <option value="USD">$ USD — US Dollar</option>
+          <option value="EUR">€ EUR — Euro</option>
+          <option value="GBP">£ GBP — Pound</option>
+          <option value="JPY">¥ JPY — Yen</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-orange w-100">Create Traveler Account ✈️</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

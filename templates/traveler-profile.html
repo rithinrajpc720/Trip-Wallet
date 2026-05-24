@@ -1,0 +1,26 @@
+{% extends '_app_layout.html' %}
+{% block title %}My Profile — Traveler{% endblock %}
+{% block content %}
+{% with active='profile' %}{% endwith %}
+
+<h1 class="page-title">👤 My Profile</h1>
+
+<div class="grid-2">
+  <div class="tw-card">
+    <h3 class="section-title">Account Info</h3>
+    <p><strong>Username:</strong> {{ traveler.login.username }}</p>
+    <p><strong>Email:</strong> {{ traveler.login.email }}</p>
+    <p><strong>Member Since:</strong> {{ traveler.login.created_at|date:"d M Y" }}</p>
+  </div>
+  <div class="tw-card">
+    <h3 class="section-title">Edit Profile</h3>
+    <form method="post">{% csrf_token %}
+      <div class="mb-2"><label class="form-label">Full Name</label>{{ form.full_name }}</div>
+      <div class="mb-2"><label class="form-label">Phone</label>{{ form.phone }}</div>
+      <div class="mb-2"><label class="form-label">Home City</label>{{ form.home_city }}</div>
+      <div class="mb-4"><label class="form-label">Preferred Currency</label>{{ form.preferred_currency }}</div>
+      <button type="submit" class="btn btn-orange">Save Changes</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends '_app_layout.html' %}
+{% block title %}{% if edit %}Edit{% else %}Create{% endif %} Trip — Trip Wallet{% endblock %}
+{% block content %}
+{% with active='trips' %}{% endwith %}
+
+<h1 class="page-title">{% if edit %}✏️ Edit Trip{% else %}🗺️ Create New Trip{% endif %}</h1>
+
+<form method="post" class="tw-card" style="max-width: 800px;">
+  {% csrf_token %}
+  <div class="mb-2"><label class="form-label">Trip Name</label>{{ form.trip_name }}</div>
+  <div class="mb-2"><label class="form-label">Destination</label>{{ form.destination }}</div>
+  <div class="grid-2">
+    <div class="mb-2"><label class="form-label">Start Date</label>{{ form.start_date }}</div>
+    <div class="mb-2"><label class="form-label">End Date</label>{{ form.end_date }}</div>
+  </div>
+  <div class="grid-2">
+    <div class="mb-2"><label class="form-label">Base Currency</label>{{ form.base_currency }}</div>
+    <div class="mb-2">
+      <label class="form-label">Total Budget (₹)</label>
+      <div class="currency-input">
+        <span class="currency-prefix">₹</span>
+        {{ form.total_budget }}
+      </div>
+    </div>
+  </div>
+  <div class="mb-2"><label class="form-label">Status</label>{{ form.status }}</div>
+  <div class="mb-4"><label class="form-label">Description</label>{{ form.description }}</div>
+  <div class="flex gap-2">
+    <button type="submit" class="btn btn-orange">{% if edit %}Update Trip{% else %}🗺️ Create Trip{% endif %}</button>
+    <a href="{% url 'coordinator_trips' %}" class="btn btn-outline-orange">Cancel</a>
+  </div>
+</form>
+{% endblock %}

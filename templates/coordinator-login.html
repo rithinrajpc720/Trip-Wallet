@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Coordinator Login — Trip Wallet{% endblock %}
+{% block content %}
+<div class="auth-split">
+  <div class="auth-panel-left" style="background: linear-gradient(135deg, #001529, var(--primary));">
+    <div class="auth-content">
+      <div style="font-size: 6rem;">🗺️</div>
+      <h1>Coordinator Portal</h1>
+      <p>Manage trips, oversee budgets, settle group expenses with transparency and ease.</p>
+    </div>
+  </div>
+  <div class="auth-panel-right">
+    <form method="post" class="auth-form-card">
+      {% csrf_token %}
+      <h2>🗺️ Coordinator Sign In</h2>
+      <p class="text-secondary-color">New? <a href="{% url 'coordinator_register' %}">Register here</a></p>
+      <div class="mb-2"><label class="form-label">Username</label>{{ form.username }}</div>
+      <div class="mb-2"><label class="form-label">Password</label>{{ form.password }}</div>
+      <div class="mb-4"><a href="{% url 'password_reset_request' %}">Forgot password?</a></div>
+      <button type="submit" class="btn btn-orange w-100">Sign In</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

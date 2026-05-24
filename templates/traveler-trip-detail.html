@@ -1,0 +1,112 @@
+{% extends '_app_layout.html' %}
+{% block title %}{{ trip.trip_name }} — My Trip{% endblock %}
+{% block content %}
+{% with active='trips' %}{% endwith %}
+
+<!-- Trip header -->
+<div class="tw-card mb-4">
+  <div class="flex justify-between items-center">
+    <div>
+      <span class="status-badge status-{{ trip.status }}">{{ trip.get_status_display }}</span>
+      <h1 style="margin: 8px 0 4px; font-size: 2rem;">{{ trip.trip_name }}</h1>
+      <p class="text-secondary-color">📍 {{ trip.destination }} · 📅 {{ trip.start_date }} → {{ trip.end_date }}</p>
+    </div>
+    <a href="{% url 'log_expense' %}" class="btn btn-orange">+ Log Expense</a>
+  </div>
+</div>
+
+<!-- My budget usage -->
+<div class="grid-2 mb-4">
+  <div class="tw-card">
+    <h3 class="section-title">💸 My Spending</h3>
+    <div style="font-size: 2.5rem; font-weight: 800; color: var(--accent);">₹{{ my_spent|floatformat:2 }}</div>
+    <p class="text-secondary-color">Total amount you've personally paid for this trip.</p>
+  </div>
+  <div class="tw-card">
+    <h3 class="section-title">⚖️ My Balance</h3>
+    {% if my_balance > 0 %}
+      <div class="balance-display positive">+₹{{ my_balance|floatformat:2 }}</div>
+      <p class="text-success-strong">Others owe you this much.</p>
+    {% elif my_balance < 0 %}
+      <div class="balance-display negative">-₹{{ my_balance|floatformat:2|cut:'-' }}</div>
+      <p class="text-danger-strong">You owe this much to others.</p>
+    {% else %}
+      <div class="balance-display neutral">₹0.00</div>
+      <p class="text-secondary-color">All settled up!</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- My debt vector -->
+<div class="grid-2 mb-4">
+  <div class="tw-card left-accent">
+    <h3 class="section-title text-success-strong">💰 Owed to You</h3>
+    {% for o in owes_me %}
+    <div class="flex justify-between mb-2"><span>{{ o.name }}</span><strong class="text-success-strong">+₹{{ o.amount|floatformat:2 }}</strong></div>
+    {% empty %}
+    <p class="text-secondary-color">No one owes you yet.</p>
+    {% endfor %}
+  </div>
+  <div class="tw-card left-accent" style="border-left-color: var(--danger);">
+    <h3 class="section-title text-danger-strong">📤 You Owe</h3>
+    {% for o in my_owes %}
+    <div class="flex justify-between mb-2"><span>{{ o.name }}</span><strong class="text-danger-strong">-₹{{ o.amount|floatformat:2 }}</strong></div>
+    {% empty %}
+    <p class="text-secondary-color">You don't owe anyone!</p>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- My category breakdown -->
+{% if cat_breakdown %}
+<div class="tw-card mb-4">
+  <h3 class="section-title">📊 My Category Breakdown</h3>
+  {% for cb in cat_breakdown %}
+  <div class="mb-2">
+    <div class="flex justify-between"><span>{{ cb.cat.icon }} {{ cb.cat.name }}</span><strong>₹{{ cb.amount|floatformat:0 }}</strong></div>
+    <div class="budget-bar"><div class="fill" data-fill="{% widthratio cb.amount my_spent 100 %}%" style="background: {{ cb.cat.color }};"></div></div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Group balances -->
+<div class="tw-card mb-4">
+  <h3 class="section-title">👥 Group Balances</h3>
+  <table class="tw-table">
+    <thead><tr><th>Person</th><th>Balance</th></tr></thead>
+    <tbody>
+      {% for gb in group_balances %}
+      <tr>
+        <td>{{ gb.name }}</td>
+        <td>
+          {% if gb.balance > 0 %}<span class="text-success-strong">+₹{{ gb.balance|floatformat:2 }}</span>
+          {% elif gb.balance < 0 %}<span class="text-danger-strong">-₹{{ gb.balance|floatformat:2|cut:'-' }}</span>
+          {% else %}<span class="text-secondary-color">₹0.00</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- My transactions -->
+<div class="tw-card">
+  <h3 class="section-title">📜 My Transactions in This Trip</h3>
+  <table class="tw-table tw-datatable">
+    <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th></tr></thead>
+    <tbody>
+      {% for e in my_expenses %}
+      <tr>
+        <td>{{ e.date }}</td>
+        <td>{% if e.category %}<span class="cat-chip">{{ e.category.icon }} {{ e.category.name }}</span>{% endif %}</td>
+        <td>{{ e.description }}</td>
+        <td><strong>₹{{ e.amount|floatformat:2 }}</strong></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" style="text-align:center;">No expenses paid by you yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

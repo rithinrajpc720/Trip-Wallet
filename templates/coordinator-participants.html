@@ -1,0 +1,47 @@
+{% extends '_app_layout.html' %}
+{% block title %}Participants — {{ trip.trip_name }}{% endblock %}
+{% block content %}
+{% with active='trips' %}{% endwith %}
+
+<h1 class="page-title">👥 {{ trip.trip_name }} — Participants</h1>
+<a href="{% url 'coordinator_trip_detail' trip.trip_id %}" class="btn btn-outline-orange btn-sm mb-4">← Back to Trip</a>
+
+<div class="tw-card mb-4">
+  <h3 class="section-title">📨 Invite Participants</h3>
+  <p>Share this <strong>6-digit join code</strong> with travelers:</p>
+  <div style="font-family: 'Nunito'; font-size: 3rem; font-weight: 800; color: var(--accent); padding: 16px 24px; background: var(--surface); border-radius: var(--radius); display: inline-block; letter-spacing: 8px;">
+    {{ trip.join_code }}
+  </div>
+  <p class="text-secondary-color mt-2">Or share this link: <code>{{ request.scheme }}://{{ request.get_host }}/traveler/trips/join/?code={{ trip.join_code }}</code></p>
+</div>
+
+<div class="tw-card">
+  <h3 class="section-title">Active Participants</h3>
+  <table class="tw-table tw-datatable">
+    <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Balance</th><th>Total Spent</th><th>Joined</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td><strong>{{ r.p.traveler.full_name }}</strong></td>
+        <td>{{ r.p.traveler.login.email }}</td>
+        <td>
+          {% if r.balance > 0 %}<span class="text-success-strong">+₹{{ r.balance|floatformat:2 }}</span>
+          {% elif r.balance < 0 %}<span class="text-danger-strong">-₹{{ r.balance|floatformat:2|cut:'-' }}</span>
+          {% else %}<span class="text-secondary-color">₹0.00</span>{% endif %}
+        </td>
+        <td>₹{{ r.total_spent|floatformat:2 }}</td>
+        <td>{{ r.p.joined_at|date:"d M Y" }}</td>
+        <td>
+          <form method="post" action="{% url 'participant_remove' trip.trip_id r.p.participant_id %}" style="display:inline;">{% csrf_token %}
+            <button class="btn btn-danger btn-sm" data-confirm="Remove this participant? Only allowed if balance is settled.">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" style="text-align: center;">No participants yet — share the join code!</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

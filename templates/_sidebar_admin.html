@@ -1,0 +1,16 @@
+{% load static %}
+<aside class="tw-sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-brand">⚙️ Trip Wallet</div>
+    <div class="sidebar-user">{{ current_display_name|default:"Administrator" }}</div>
+    <span class="role-badge" style="background: var(--secondary); color: var(--primary);">ADMIN</span>
+  </div>
+  <a href="{% url 'admin_dashboard' %}" class="nav-item {% if active == 'dashboard' %}active{% endif %}"><span class="icon">🏠</span> Dashboard</a>
+  <a href="{% url 'admin_params' %}" class="nav-item {% if active == 'params' %}active{% endif %}"><span class="icon">⚙️</span> Financial Parameters</a>
+  <a href="{% url 'admin_telemetry' %}" class="nav-item {% if active == 'telemetry' %}active{% endif %}"><span class="icon">📡</span> Telemetry</a>
+  <a href="{% url 'admin_trips' %}" class="nav-item {% if active == 'trips' %}active{% endif %}"><span class="icon">🗺️</span> Trip Monitor</a>
+  <a href="{% url 'admin_complaints' %}" class="nav-item {% if active == 'complaints' %}active{% endif %}"><span class="icon">📩</span> Complaints</a>
+  <a href="{% url 'admin_feedback' %}" class="nav-item {% if active == 'feedback' %}active{% endif %}"><span class="icon">⭐</span> Feedback</a>
+  <a href="{% url 'admin_cleansing' %}" class="nav-item {% if active == 'cleansing' %}active{% endif %}"><span class="icon">🗑️</span> DB Cleansing</a>
+  <a href="{% url 'logout' %}" class="nav-item"><span class="icon">🚪</span> Logout</a>
+</aside>

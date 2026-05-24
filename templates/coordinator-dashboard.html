@@ -1,0 +1,71 @@
+{% extends '_app_layout.html' %}
+{% block title %}Coordinator Dashboard — Trip Wallet{% endblock %}
+{% block content %}
+{% with active='dashboard' %}{% endwith %}
+
+<div class="flex justify-between items-center mb-4">
+  <div>
+    <h1 class="page-title" style="margin: 0;">🗺️ Welcome back, {{ coord.full_name }}!</h1>
+    <p class="text-secondary-color">Manage your trips, oversee budgets, settle group expenses.</p>
+  </div>
+  <a href="{% url 'coordinator_trip_create' %}" class="btn btn-orange">+ Create New Trip</a>
+</div>
+
+<!-- KPIs -->
+<div class="grid-4 mb-4">
+  <div class="tw-card kpi-card"><div class="kpi-label">Active Trips</div><div class="kpi-value" data-countup="{{ kpi.active_trips }}">0</div></div>
+  <div class="tw-card kpi-card kpi-accent"><div class="kpi-label">Total Budget Managed</div><div class="kpi-value" data-countup="{{ kpi.total_budget|floatformat:0 }}" data-prefix="₹">0</div></div>
+  <div class="tw-card kpi-card"><div class="kpi-label">Total Participants</div><div class="kpi-value" data-countup="{{ kpi.total_participants }}">0</div></div>
+  <div class="tw-card kpi-card kpi-danger"><div class="kpi-label">Pending Settlements</div><div class="kpi-value" data-countup="{{ kpi.pending_settlements }}">0</div></div>
+</div>
+
+<!-- Active trips -->
+<h3 class="section-title">Active Trips</h3>
+<div class="grid-cards mb-4">
+  {% for tc in trip_cards %}
+  <a href="{% url 'coordinator_trip_detail' tc.trip.trip_id %}" class="trip-card" style="text-decoration: none; color: inherit;" data-aos="fade-up">
+    <div class="flex justify-between items-center">
+      <span class="status-badge status-{{ tc.trip.status }}">{{ tc.trip.get_status_display }}</span>
+      <small class="text-secondary-color">Code: <strong>{{ tc.trip.join_code }}</strong></small>
+    </div>
+    <h3>{{ tc.trip.trip_name }}</h3>
+    <div class="destination">📍 {{ tc.trip.destination }}</div>
+    <div class="dates">{{ tc.trip.start_date }} → {{ tc.trip.end_date }}</div>
+    <div class="budget-section">
+      <div class="flex justify-between mb-2"><span>Budget Usage</span><strong>{{ tc.used_pct|floatformat:1 }}%</strong></div>
+      <div class="budget-bar"><div class="fill" data-fill="{{ tc.used_pct|floatformat:0 }}%"></div></div>
+      <small class="text-secondary-color">₹{{ tc.spent|floatformat:0 }} of ₹{{ tc.trip.total_budget|floatformat:0 }}</small>
+    </div>
+    <div class="participants-row"><span>👥 {{ tc.participant_count }} participants</span></div>
+  </a>
+  {% empty %}
+  <div class="tw-card text-center" style="grid-column: 1 / -1;">
+    <h3>✈️ No active trips yet</h3>
+    <p class="text-secondary-color">Create your first trip to get started!</p>
+    <a href="{% url 'coordinator_trip_create' %}" class="btn btn-orange">+ Create Trip</a>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Recent activity -->
+<div class="tw-card">
+  <h3 class="section-title">Recent Expense Activity</h3>
+  <table class="tw-table">
+    <thead><tr><th>When</th><th>Trip</th><th>Payer</th><th>Category</th><th>Description</th><th>Amount</th></tr></thead>
+    <tbody>
+      {% for e in recent_expenses %}
+      <tr>
+        <td>{{ e.created_at|date:"d M H:i" }}</td>
+        <td>{{ e.trip.trip_name }}</td>
+        <td>{{ e.paid_by.get_display_name }}</td>
+        <td>{% if e.category %}<span class="cat-chip">{{ e.category.icon }} {{ e.category.name }}</span>{% endif %}</td>
+        <td>{{ e.description }}</td>
+        <td><strong>₹{{ e.amount|floatformat:2 }}</strong></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" style="text-align: center; padding: 32px;">No expenses logged yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends '_app_layout.html' %}
+{% block title %}My Trips — Traveler{% endblock %}
+{% block content %}
+{% with active='trips' %}{% endwith %}
+
+<div class="flex justify-between items-center mb-4">
+  <h1 class="page-title" style="margin: 0;">🗺️ My Trips</h1>
+  <a href="{% url 'join_trip' %}" class="btn btn-orange">🔑 Join Trip</a>
+</div>
+
+<div class="flex gap-2 mb-4">
+  <a href="?status=all" class="btn {% if status == 'all' %}btn-orange{% else %}btn-outline-orange{% endif %}">All</a>
+  <a href="?status=active" class="btn {% if status == 'active' %}btn-orange{% else %}btn-outline-orange{% endif %}">Active</a>
+  <a href="?status=completed" class="btn {% if status == 'completed' %}btn-orange{% else %}btn-outline-orange{% endif %}">Completed</a>
+  <a href="?status=archived" class="btn {% if status == 'archived' %}btn-orange{% else %}btn-outline-orange{% endif %}">Archived</a>
+</div>
+
+<div class="grid-cards">
+  {% for tc in trip_cards %}
+  <a href="{% url 'traveler_trip_detail' tc.trip.trip_id %}" class="trip-card" style="text-decoration: none; color: inherit;" data-aos="fade-up">
+    <div class="flex justify-between items-center">
+      <span class="status-badge status-{{ tc.trip.status }}">{{ tc.trip.get_status_display }}</span>
+    </div>
+    <h3>{{ tc.trip.trip_name }}</h3>
+    <div class="destination">📍 {{ tc.trip.destination }}</div>
+    <div class="dates">{{ tc.trip.start_date }} → {{ tc.trip.end_date }}</div>
+    <div class="budget-section">
+      <div class="flex justify-between mb-2"><span>{{ tc.used_pct|floatformat:1 }}% used</span></div>
+      <div class="budget-bar"><div class="fill" data-fill="{{ tc.used_pct|floatformat:0 }}%"></div></div>
+      <small class="text-secondary-color">My spending: ₹{{ tc.my_spent|floatformat:0 }}</small>
+    </div>
+    <div class="participants-row"><span>👥 {{ tc.participant_count }} travelers</span></div>
+  </a>
+  {% empty %}
+  <div class="tw-card text-center" style="grid-column: 1 / -1;">
+    <h3>No trips yet</h3>
+    <p class="text-secondary-color">Got a 6-digit join code from your coordinator? <a href="{% url 'join_trip' %}">Join now!</a></p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

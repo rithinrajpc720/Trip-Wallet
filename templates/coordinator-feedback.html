@@ -1,0 +1,30 @@
+{% extends '_app_layout.html' %}
+{% block title %}Feedback — Coordinator{% endblock %}
+{% block content %}
+{% with active='feedback' %}{% endwith %}
+<h1 class="page-title">⭐ Share Feedback</h1>
+<div class="grid-2">
+  <div class="tw-card">
+    <h3 class="section-title">Send Feedback</h3>
+    <form method="post">{% csrf_token %}
+      <div class="mb-2"><label class="form-label">Rating (1-5)</label>{{ form.rating }}</div>
+      <div class="mb-2"><label class="form-label">Subject</label>{{ form.subject }}</div>
+      <div class="mb-4"><label class="form-label">Message</label>{{ form.message }}</div>
+      <button class="btn btn-orange">Submit ⭐</button>
+    </form>
+  </div>
+  <div class="tw-card">
+    <h3 class="section-title">My Past Feedback</h3>
+    {% for f in feedbacks %}
+    <div class="mb-2" style="padding: 12px; background: var(--surface); border-radius: 8px;">
+      <strong>{{ f.subject }}</strong>
+      <span style="float:right;">{% for i in "12345" %}{% if forloop.counter <= f.rating %}⭐{% else %}☆{% endif %}{% endfor %}</span>
+      <p style="margin: 4px 0 0;">{{ f.message }}</p>
+      <small class="text-secondary-color">{{ f.created_at|date:"d M Y" }}</small>
+    </div>
+    {% empty %}
+    <p class="text-secondary-color">No feedback yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

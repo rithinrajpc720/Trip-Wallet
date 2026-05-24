@@ -1,0 +1,90 @@
+{% extends '_app_layout.html' %}
+{% block title %}Settlements — {{ trip.trip_name }}{% endblock %}
+{% block content %}
+{% with active='trips' %}{% endwith %}
+
+<h1 class="page-title">⚖️ {{ trip.trip_name }} — Settlements</h1>
+<a href="{% url 'coordinator_trip_detail' trip.trip_id %}" class="btn btn-outline-orange btn-sm mb-4">← Back to Trip</a>
+
+<!-- Settlement Matrix -->
+<div class="tw-card mb-4">
+  <h3 class="section-title">Settlement Matrix (rows = pays, columns = receives)</h3>
+  <div style="overflow-x: auto;">
+    <table class="settlement-matrix">
+      <thead>
+        <tr><th></th>{% for h in matrix_headers %}<th>{{ h }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for row in matrix_rows %}
+        <tr>
+          <th>{{ row.name }}</th>
+          {% for cell in row.cells %}
+            {% if cell.is_self %}
+              <td class="self">—</td>
+            {% elif cell.amount > 0 %}
+              <td class="has-debt">₹{{ cell.amount|floatformat:2 }}</td>
+            {% else %}
+              <td>—</td>
+            {% endif %}
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Simplified -->
+<div class="tw-card mb-4">
+  <h3 class="section-title">🎯 Simplified Settlement Plan</h3>
+  <p class="text-secondary-color">Minimum number of transactions to settle all debts.</p>
+  {% for s in simplified %}
+  <div class="flex justify-between items-center mb-2" style="padding: 12px; background: var(--surface); border-radius: 8px;">
+    <span><strong>{{ s.debtor }}</strong> pays <strong>{{ s.creditor }}</strong></span>
+    <div class="flex gap-2 items-center">
+      <strong style="color: var(--accent); font-size: 1.2rem;">₹{{ s.amount|floatformat:2 }}</strong>
+      <form method="post" action="{% url 'settlement_create' trip.trip_id %}">{% csrf_token %}
+        <input type="hidden" name="payer_id" value="{{ s.debtor_id }}">
+        <input type="hidden" name="payee_id" value="{{ s.creditor_id }}">
+        <input type="hidden" name="amount" value="{{ s.amount }}">
+        <button class="btn btn-success btn-sm">📋 Record</button>
+      </form>
+    </div>
+  </div>
+  {% empty %}
+  <p class="text-success-strong">✅ All balances settled!</p>
+  {% endfor %}
+</div>
+
+<!-- Settlement records -->
+<div class="tw-card">
+  <h3 class="section-title">📋 Settlement Records</h3>
+  <table class="tw-table tw-datatable">
+    <thead><tr><th>#</th><th>Payer</th><th>Payee</th><th>Amount</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for s in settlements %}
+      <tr>
+        <td>{{ s.settlement_id }}</td>
+        <td>{{ s.payer.get_display_name }}</td>
+        <td>{{ s.payee.get_display_name }}</td>
+        <td><strong>₹{{ s.amount|floatformat:2 }}</strong></td>
+        <td>
+          {% if s.is_paid %}<span class="status-badge status-resolved">✓ Paid</span>
+          {% else %}<span class="status-badge status-open">Pending</span>{% endif %}
+        </td>
+        <td>{{ s.created_at|date:"d M H:i" }}</td>
+        <td>
+          {% if not s.is_paid %}
+          <form method="post" action="{% url 'settlement_mark_paid' s.pk %}">{% csrf_token %}
+            <button class="btn btn-success btn-sm">Mark Paid</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" style="text-align:center;">No settlements recorded.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

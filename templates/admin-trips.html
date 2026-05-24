@@ -1,0 +1,58 @@
+{% extends '_app_layout.html' %}
+{% block title %}Trip Monitor — Admin{% endblock %}
+{% block content %}
+{% with active='trips' %}{% endwith %}
+<h1 class="page-title">🗺️ Trip Monitor</h1>
+
+<div class="tw-card">
+  <table class="tw-table tw-datatable">
+    <thead><tr><th>ID</th><th>Trip</th><th>Coordinator</th><th>Participants</th><th>Budget</th><th>Spent</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.trip.trip_id }}</td>
+        <td><strong>{{ r.trip.trip_name }}</strong><br><small class="text-secondary-color">📍 {{ r.trip.destination }}</small></td>
+        <td>{{ r.trip.coordinator.full_name }}</td>
+        <td>{{ r.participant_count }}</td>
+        <td>₹{{ r.trip.total_budget|floatformat:0 }}</td>
+        <td>₹{{ r.total_spent|floatformat:0 }}</td>
+        <td><span class="status-badge status-{{ r.trip.status }}">{{ r.trip.get_status_display }}</span></td>
+        <td><button class="btn btn-orange btn-sm" onclick="viewTrip({{ r.trip.trip_id }})">View</button></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Slide-out panel -->
+<div id="trip-panel" style="position: fixed; top: 0; right: -500px; width: 500px; max-width: 100%; height: 100vh; background: var(--card-bg); box-shadow: var(--shadow-lg); padding: 24px; transition: right 0.3s; overflow-y: auto; z-index: 9999;">
+  <button onclick="closeTripPanel()" class="btn btn-danger btn-sm" style="float: right;">✕</button>
+  <h2>Trip Overview</h2>
+  <div id="trip-info">Loading…</div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function viewTrip(id) {
+  fetch(`/admin-panel/trips/${id}/view/`)
+    .then(r => r.json())
+    .then(d => {
+      document.getElementById('trip-info').innerHTML = `
+        <h3>${d.trip_name}</h3>
+        <p><strong>📍 Destination:</strong> ${d.destination}</p>
+        <p><strong>🗺️ Coordinator:</strong> ${d.coordinator}</p>
+        <p><strong>👥 Participants:</strong> ${d.participants}</p>
+        <p><strong>💰 Budget:</strong> ₹${d.budget.toLocaleString()}</p>
+        <p><strong>💸 Spent:</strong> ₹${d.spent.toLocaleString()}</p>
+        <p><strong>📊 Used:</strong> ${d.used_pct.toFixed(1)}%</p>
+        <p><strong>📦 Expense Count:</strong> ${d.expense_count}</p>
+        <p><strong>Status:</strong> <span class="status-badge status-${d.status}">${d.status}</span></p>
+        <em>Note: Admin view does not include transaction details for privacy.</em>
+      `;
+      document.getElementById('trip-panel').style.right = '0';
+    });
+}
+function closeTripPanel() { document.getElementById('trip-panel').style.right = '-500px'; }
+</script>
+{% endblock %}

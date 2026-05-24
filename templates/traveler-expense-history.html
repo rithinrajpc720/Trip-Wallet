@@ -1,0 +1,70 @@
+{% extends '_app_layout.html' %}
+{% block title %}Expense History — Traveler{% endblock %}
+{% block content %}
+{% with active='history' %}{% endwith %}
+
+<h1 class="page-title">📜 My Expense History</h1>
+
+<div class="tw-card mb-4">
+  <form method="get" class="grid-3">
+    <div><label class="form-label">Trip</label>
+      <select name="trip" class="form-select">
+        <option value="">All Trips</option>
+        {% for t in trips %}<option value="{{ t.trip_id }}" {% if request.GET.trip == t.trip_id|stringformat:"s" %}selected{% endif %}>{{ t.trip_name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div><label class="form-label">Category</label>
+      <select name="category" class="form-select">
+        <option value="">All Categories</option>
+        {% for c in categories %}<option value="{{ c.pk }}" {% if request.GET.category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.icon }} {{ c.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div style="display:flex; align-items:end;"><button class="btn btn-orange">Filter</button></div>
+  </form>
+</div>
+
+<div class="tw-card">
+  <table class="tw-table tw-datatable">
+    <thead><tr><th>ID</th><th>Date</th><th>Trip</th><th>Category</th><th>Description</th><th>Amount</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for e in expenses %}
+      <tr>
+        <td>{{ e.expense_id }}</td>
+        <td>{{ e.date }}</td>
+        <td>{{ e.trip.trip_name }}</td>
+        <td>{% if e.category %}<span class="cat-chip">{{ e.category.icon }} {{ e.category.name }}</span>{% endif %}</td>
+        <td>{{ e.description }}</td>
+        <td><strong>₹{{ e.amount|floatformat:2 }}</strong></td>
+        <td>
+          <button class="btn btn-orange btn-sm" data-bs-toggle="modal" data-bs-target="#em{{ e.expense_id }}">✏️</button>
+          <form method="post" action="{% url 'expense_delete' e.expense_id %}" style="display:inline;">{% csrf_token %}
+            <button class="btn btn-danger btn-sm" data-confirm="Delete this expense?">🗑️</button>
+          </form>
+        </td>
+      </tr>
+
+      <!-- Edit modal -->
+      <div class="modal fade" id="em{{ e.expense_id }}" tabindex="-1"><div class="modal-dialog">
+        <form method="post" action="{% url 'expense_edit' e.expense_id %}" class="modal-content">{% csrf_token %}
+          <div class="modal-header"><h5 class="modal-title">Edit Expense</h5></div>
+          <div class="modal-body">
+            <div class="mb-2"><label class="form-label">Description</label><input class="form-control" name="description" value="{{ e.description }}"></div>
+            <div class="mb-2"><label class="form-label">Amount</label><input class="form-control" name="amount" type="number" step="0.01" value="{{ e.amount }}"></div>
+            <div class="mb-2"><label class="form-label">Category</label>
+              <select name="category" class="form-select">
+                {% for c in categories %}<option value="{{ c.pk }}" {% if e.category_id == c.pk %}selected{% endif %}>{{ c.icon }} {{ c.name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="mb-2"><label class="form-label">Notes</label><textarea name="notes" class="form-control">{{ e.notes }}</textarea></div>
+          </div>
+          <div class="modal-footer"><button class="btn btn-orange">Save</button></div>
+        </form>
+      </div></div>
+
+      {% empty %}
+      <tr><td colspan="7" style="text-align:center; padding: 32px;">✈️ No expenses yet — go log your first expense!</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

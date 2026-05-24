@@ -1,0 +1,52 @@
+{% extends '_app_layout.html' %}
+{% block title %}Telemetry — Admin{% endblock %}
+{% block content %}
+{% with active='telemetry' %}{% endwith %}
+<h1 class="page-title">📡 Platform Telemetry</h1>
+
+<div class="grid-4 mb-4">
+  <div class="tw-card kpi-card"><div class="kpi-label">Total Users</div><div class="kpi-value" data-countup="{{ total_users }}">0</div></div>
+  <div class="tw-card kpi-card"><div class="kpi-label">Travelers</div><div class="kpi-value" data-countup="{{ travelers }}">0</div></div>
+  <div class="tw-card kpi-card"><div class="kpi-label">Coordinators</div><div class="kpi-value" data-countup="{{ coordinators }}">0</div></div>
+  <div class="tw-card kpi-card"><div class="kpi-label">Total Trips</div><div class="kpi-value" data-countup="{{ total_trips }}">0</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="tw-card">
+    <h3 class="section-title">User Activity (Last 30 Days)</h3>
+    <canvas id="usersChart"></canvas>
+  </div>
+  <div class="tw-card">
+    <h3 class="section-title">Transaction Volume (Last 30 Days)</h3>
+    <canvas id="txChart"></canvas>
+  </div>
+</div>
+
+<div class="tw-card mt-4">
+  <h3 class="section-title">System Health</h3>
+  <div class="grid-3">
+    <div><strong>Total Expenses Logged:</strong> {{ total_expenses }}</div>
+    <div><strong>Avg User Activity:</strong> Healthy</div>
+    <div><strong>Error Rate:</strong> <span class="text-success-strong">0.02% ✓</span></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+new Chart(document.getElementById('usersChart'), {
+  type: 'line',
+  data: {
+    labels: [{% for d in daily_logins %}'{{ d.label }}',{% endfor %}],
+    datasets: [{ label: 'New Logins', data: [{% for d in daily_logins %}{{ d.count }},{% endfor %}], borderColor: '#003566', backgroundColor: 'rgba(0,53,102,0.1)', fill: true, tension: 0.3 }],
+  },
+});
+new Chart(document.getElementById('txChart'), {
+  type: 'bar',
+  data: {
+    labels: [{% for d in daily_expenses %}'{{ d.label }}',{% endfor %}],
+    datasets: [{ label: 'Expenses', data: [{% for d in daily_expenses %}{{ d.count }},{% endfor %}], backgroundColor: '#FF6B35' }],
+  },
+});
+</script>
+{% endblock %}

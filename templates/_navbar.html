@@ -1,0 +1,12 @@
+<nav class="tw-navbar">
+  <a class="brand" href="{% url 'landing' %}">✈️ Trip Wallet</a>
+  <div class="nav-links">
+    {% if current_user %}
+      <span style="color: rgba(255,255,255,0.8);">Hi, {{ current_display_name }}</span>
+    {% else %}
+      <a href="{% url 'traveler_login' %}">Traveler</a>
+      <a href="{% url 'coordinator_login' %}">Coordinator</a>
+    {% endif %}
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+  </div>
+</nav>

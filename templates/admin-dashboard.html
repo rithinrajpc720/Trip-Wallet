@@ -1,0 +1,105 @@
+{% extends '_app_layout.html' %}
+{% block title %}Admin Dashboard — Trip Wallet{% endblock %}
+{% block content %}
+{% with active='dashboard' %}{% endwith %}
+
+<div class="flex justify-between items-center mb-4">
+  <h1 class="page-title" style="margin: 0;">⚙️ Admin Dashboard</h1>
+  <span class="passport-stamp">PLATFORM CONTROL</span>
+</div>
+
+<!-- KPI Grid -->
+<div class="grid-3 mb-4">
+  <div class="tw-card kpi-card"><div class="kpi-label">Active Trips</div><div class="kpi-value" data-countup="{{ kpi.active_trips }}">0</div></div>
+  <div class="tw-card kpi-card"><div class="kpi-label">Expenses Logged</div><div class="kpi-value" data-countup="{{ kpi.total_expenses }}">0</div></div>
+  <div class="tw-card kpi-card kpi-accent"><div class="kpi-label">Total ₹ Tracked</div><div class="kpi-value" data-countup="{{ kpi.total_amount|floatformat:0 }}" data-prefix="₹">0</div></div>
+  <div class="tw-card kpi-card"><div class="kpi-label">Active Users</div><div class="kpi-value" data-countup="{{ kpi.active_users }}">0</div></div>
+  <div class="tw-card kpi-card kpi-danger"><div class="kpi-label">Open Complaints</div><div class="kpi-value" data-countup="{{ kpi.complaints }}">0</div></div>
+  <div class="tw-card kpi-card kpi-success"><div class="kpi-label">Feedback Entries</div><div class="kpi-value" data-countup="{{ kpi.feedback }}">0</div></div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="grid-2 mb-4">
+  <div class="tw-card">
+    <h3 class="section-title">Trips Created / Month</h3>
+    <canvas id="tripsChart" height="200"></canvas>
+  </div>
+  <div class="tw-card">
+    <h3 class="section-title">Category Distribution</h3>
+    <canvas id="catChart" height="200"></canvas>
+  </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="grid-2 mb-4">
+  <div class="tw-card">
+    <h3 class="section-title">User Registrations</h3>
+    <canvas id="usersChart" height="200"></canvas>
+  </div>
+  <div class="tw-card">
+    <h3 class="section-title">Transaction Volume</h3>
+    <canvas id="volChart" height="200"></canvas>
+  </div>
+</div>
+
+<!-- Recent activity -->
+<div class="tw-card">
+  <h3 class="section-title">Recent Activity Feed</h3>
+  <table class="tw-table">
+    <thead><tr><th>When</th><th>Trip</th><th>Payer</th><th>Category</th><th>Description</th><th>Amount</th></tr></thead>
+    <tbody>
+      {% for e in recent_activity %}
+      <tr>
+        <td>{{ e.created_at|date:"d M H:i" }}</td>
+        <td>{{ e.trip.trip_name }}</td>
+        <td>{{ e.paid_by.get_display_name }}</td>
+        <td>{% if e.category %}<span class="cat-chip">{{ e.category.icon }} {{ e.category.name }}</span>{% endif %}</td>
+        <td>{{ e.description }}</td>
+        <td><strong>₹{{ e.amount|floatformat:2 }}</strong></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" style="text-align: center; padding: 32px;">✈️ No activity yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const oceanColors = ['#003566', '#FF6B35', '#FFD166', '#06D6A0', '#0a4f8f', '#EF233C', '#6B8CAE', '#8eb4d8'];
+
+new Chart(document.getElementById('tripsChart'), {
+  type: 'bar',
+  data: {
+    labels: [{% for m in monthly_trips %}'{{ m.label }}',{% endfor %}],
+    datasets: [{ label: 'Trips', data: [{% for m in monthly_trips %}{{ m.count }},{% endfor %}], backgroundColor: '#FF6B35' }],
+  },
+  options: { responsive: true, plugins: { legend: { display: false } } },
+});
+
+new Chart(document.getElementById('catChart'), {
+  type: 'doughnut',
+  data: {
+    labels: [{% for c in cat_data %}'{{ c.icon }} {{ c.name }}',{% endfor %}],
+    datasets: [{ data: [{% for c in cat_data %}{{ c.amount }},{% endfor %}], backgroundColor: oceanColors }],
+  },
+});
+
+new Chart(document.getElementById('usersChart'), {
+  type: 'line',
+  data: {
+    labels: [{% for m in monthly_users %}'{{ m.label }}',{% endfor %}],
+    datasets: [{ label: 'New Users', data: [{% for m in monthly_users %}{{ m.count }},{% endfor %}], borderColor: '#003566', backgroundColor: 'rgba(0, 53, 102, 0.1)', fill: true, tension: 0.3 }],
+  },
+});
+
+new Chart(document.getElementById('volChart'), {
+  type: 'bar',
+  data: {
+    labels: [{% for m in monthly_volume %}'{{ m.label }}',{% endfor %}],
+    datasets: [{ label: '₹ Volume', data: [{% for m in monthly_volume %}{{ m.amount }},{% endfor %}], backgroundColor: '#06D6A0' }],
+  },
+});
+</script>
+{% endblock %}

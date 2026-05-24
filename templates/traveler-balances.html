@@ -1,0 +1,82 @@
+{% extends '_app_layout.html' %}
+{% block title %}My Balances — Trip Wallet{% endblock %}
+{% block content %}
+{% with active='balances' %}{% endwith %}
+
+<h1 class="page-title">⚖️ My Balances</h1>
+
+<div class="grid-cards mb-4">
+  {% for c in cards %}
+  <div class="tw-card">
+    <h3>{{ c.trip.trip_name }}</h3>
+    <p class="text-secondary-color">📍 {{ c.trip.destination }}</p>
+
+    <div class="text-center" style="margin: 16px 0;">
+      <div class="text-secondary-color">Net Balance</div>
+      {% if c.my_balance > 0 %}
+        <div class="balance-display positive">+₹{{ c.my_balance|floatformat:2 }}</div>
+        <small class="text-success-strong">You're owed this much.</small>
+      {% elif c.my_balance < 0 %}
+        <div class="balance-display negative">-₹{{ c.my_balance|floatformat:2|cut:'-' }}</div>
+        <small class="text-danger-strong">You owe this much.</small>
+      {% else %}
+        <div class="balance-display neutral">₹0.00</div>
+        <small class="text-secondary-color">All settled!</small>
+      {% endif %}
+    </div>
+
+    {% if c.owed_to_me %}
+    <h5 class="text-success-strong">💰 Owed to you:</h5>
+    {% for o in c.owed_to_me %}
+    <div class="flex justify-between mb-2"><span>{{ o.name }}</span><strong class="text-success-strong">+₹{{ o.amount|floatformat:2 }}</strong></div>
+    {% endfor %}
+    {% endif %}
+
+    {% if c.i_owe %}
+    <h5 class="text-danger-strong">📤 You owe:</h5>
+    {% for o in c.i_owe %}
+    <div class="flex justify-between items-center mb-2">
+      <span>{{ o.name }}</span>
+      <div class="flex gap-2 items-center">
+        <strong class="text-danger-strong">-₹{{ o.amount|floatformat:2 }}</strong>
+        <form method="post" action="{% url 'record_payment' %}">{% csrf_token %}
+          <input type="hidden" name="trip_id" value="{{ c.trip.trip_id }}">
+          <input type="hidden" name="creditor_id" value="{{ o.creditor_id }}">
+          <input type="hidden" name="amount" value="{{ o.amount }}">
+          <button class="btn btn-success btn-sm" data-confirm="Mark this debt as paid in real-world?">💰 Record Payment</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+  </div>
+  {% empty %}
+  <div class="tw-card text-center" style="grid-column: 1 / -1;">
+    <h3>No active trips</h3>
+    <p class="text-secondary-color">Join a trip to start tracking balances.</p>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Settlement history -->
+<div class="tw-card">
+  <h3 class="section-title">📋 Settlement History</h3>
+  <table class="tw-table tw-datatable">
+    <thead><tr><th>Date</th><th>Trip</th><th>Direction</th><th>Counterparty</th><th>Amount</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for s in history %}
+      <tr>
+        <td>{{ s.created_at|date:"d M Y" }}</td>
+        <td>{{ s.trip.trip_name }}</td>
+        <td>{% if s.payer_id == my_login_id %}<span class="text-danger-strong">You paid</span>{% else %}<span class="text-success-strong">You received</span>{% endif %}</td>
+        <td>{% if s.payer_id == my_login_id %}{{ s.payee.get_display_name }}{% else %}{{ s.payer.get_display_name }}{% endif %}</td>
+        <td><strong>₹{{ s.amount|floatformat:2 }}</strong></td>
+        <td>{% if s.is_paid %}<span class="status-badge status-resolved">Paid</span>{% else %}<span class="status-badge status-open">Pending</span>{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" style="text-align: center;">No settlements recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

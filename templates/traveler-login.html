@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Traveler Login — Trip Wallet{% endblock %}
+{% block content %}
+<div class="auth-split">
+  <div class="auth-panel-left">
+    <div class="auth-content">
+      <div style="font-size: 5rem; margin-bottom: 16px;">✈️</div>
+      <h1>Welcome Back, Traveler!</h1>
+      <p>Your trips, balances, and budgets are right where you left them. Time to log that next expense.</p>
+    </div>
+  </div>
+  <div class="auth-panel-right">
+    <form method="post" class="auth-form-card">
+      {% csrf_token %}
+      <h2>✈️ Traveler Sign In</h2>
+      <p class="text-secondary-color">New here? <a href="{% url 'traveler_register' %}">Create account</a></p>
+      <div class="mb-2"><label class="form-label">Username</label>{{ form.username }}</div>
+      <div class="mb-2"><label class="form-label">Password</label>{{ form.password }}</div>
+      <div class="mb-4"><a href="{% url 'password_reset_request' %}">Forgot password?</a></div>
+      <button type="submit" class="btn btn-orange w-100">Sign In</button>
+      <hr style="margin: 24px 0;">
+      <div class="text-center"><a href="{% url 'coordinator_login' %}">Coordinator? Sign in here →</a></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

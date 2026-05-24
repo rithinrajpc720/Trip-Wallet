@@ -1,0 +1,79 @@
+{% extends '_app_layout.html' %}
+{% block title %}Budget Status — Trip Wallet{% endblock %}
+{% block content %}
+{% with active='budget' %}{% endwith %}
+
+<h1 class="page-title">📊 Budget Status</h1>
+
+{% for c in cards %}
+<div class="tw-card mb-4">
+  <div class="flex justify-between items-center mb-2">
+    <div>
+      <h3 style="margin: 0;">{{ c.trip.trip_name }}</h3>
+      <small class="text-secondary-color">📍 {{ c.trip.destination }}</small>
+    </div>
+    <span class="status-badge status-{{ c.trip.status }}">{{ c.trip.get_status_display }}</span>
+  </div>
+
+  <!-- Big budget bar -->
+  <div class="budget-bar large mt-2"><div class="fill" data-fill="{{ c.used_pct|floatformat:0 }}%"></div></div>
+  <div class="flex justify-between mt-2">
+    <span><strong>₹{{ c.total_spent|floatformat:0 }}</strong> spent of <strong>₹{{ c.budget|floatformat:0 }}</strong></span>
+    <strong class="{% if c.used_pct >= 80 %}text-danger-strong{% elif c.used_pct >= 50 %}text-accent{% else %}text-success-strong{% endif %}">{{ c.used_pct|floatformat:1 }}%</strong>
+  </div>
+
+  <!-- Remaining counter -->
+  <div class="text-center mt-4">
+    <div class="text-secondary-color">Remaining Budget</div>
+    <div class="balance-display {% if c.budget|floatformat:0|add:0 > c.total_spent|floatformat:0|add:0 %}positive{% else %}negative{% endif %}" data-countup="{{ c.budget|add:'-1'|floatformat:0|default:'0' }}">₹0</div>
+  </div>
+
+  {% if c.days_to_exceed %}
+  <div class="tw-card left-accent mt-4" style="border-left-color: var(--danger);">
+    <h5 class="text-danger-strong">⚠️ Spending Forecast</h5>
+    <p>At your current rate, you'll exceed budget in <strong>{{ c.days_to_exceed }} days</strong>.</p>
+    <p class="text-secondary-color">Day {{ c.days_elapsed }} of {{ c.days_total }} · Daily avg: ₹{% widthratio c.total_spent c.days_elapsed 1 %}</p>
+  </div>
+  {% endif %}
+
+  <!-- Category breakdown -->
+  {% if c.cat_data %}
+  <h5 class="mt-4">📊 Category Breakdown</h5>
+  <div class="grid-2">
+    <div>
+      {% for cat in c.cat_data %}
+      <div class="mb-2">
+        <div class="flex justify-between"><span>{{ cat.icon }} {{ cat.name }}</span><strong>₹{{ cat.amount|floatformat:0 }}</strong></div>
+        <div class="budget-bar"><div class="fill" data-fill="{% widthratio cat.amount c.budget 100 %}%" style="background: {{ cat.color }};"></div></div>
+      </div>
+      {% endfor %}
+    </div>
+    <div>
+      <canvas id="catChart-{{ c.trip.trip_id }}"></canvas>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% empty %}
+<div class="tw-card text-center">
+  <h3>No active trips</h3>
+  <p class="text-secondary-color">Join an active trip to view budget status.</p>
+</div>
+{% endfor %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+{% for c in cards %}
+{% if c.cat_data %}
+new Chart(document.getElementById('catChart-{{ c.trip.trip_id }}'), {
+  type: 'doughnut',
+  data: {
+    labels: [{% for cat in c.cat_data %}'{{ cat.icon }} {{ cat.name }}',{% endfor %}],
+    datasets: [{ data: [{% for cat in c.cat_data %}{{ cat.amount }},{% endfor %}], backgroundColor: ['#003566', '#FF6B35', '#FFD166', '#06D6A0', '#0a4f8f', '#EF233C', '#6B8CAE', '#8eb4d8'] }],
+  },
+});
+{% endif %}
+{% endfor %}
+</script>
+{% endblock %}

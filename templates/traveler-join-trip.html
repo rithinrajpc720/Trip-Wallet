@@ -1,0 +1,18 @@
+{% extends '_app_layout.html' %}
+{% block title %}Join a Trip{% endblock %}
+{% block content %}
+{% with active='trips' %}{% endwith %}
+
+<h1 class="page-title">🔑 Join a Trip</h1>
+
+<div class="tw-card" style="max-width: 500px; margin: 40px auto; text-align: center;">
+  <div style="font-size: 5rem;">✈️</div>
+  <h2>Enter Your 6-Digit Join Code</h2>
+  <p class="text-secondary-color">Got a code from your trip coordinator? Enter it below to join.</p>
+  <form method="post">{% csrf_token %}
+    <input type="text" name="join_code" class="form-control" maxlength="6" minlength="6" required style="text-align: center; font-size: 2rem; letter-spacing: 12px; font-family: 'Nunito'; font-weight: 800; text-transform: uppercase;" placeholder="ABC123">
+    <button type="submit" class="btn btn-orange w-100 mt-4">Join Trip ✈️</button>
+  </form>
+  <p class="text-secondary-color mt-4">Don't have a code? Ask your trip coordinator for one!</p>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block layout %}
+<div class="app-layout">
+  {% if current_user_type == 'admin' %}
+    {% include '_sidebar_admin.html' %}
+  {% elif current_user_type == 'coordinator' %}
+    {% include '_sidebar_coordinator.html' %}
+  {% elif current_user_type == 'traveler' %}
+    {% include '_sidebar_traveler.html' %}
+  {% endif %}
+  <div style="flex:1; display: flex; flex-direction: column; min-width: 0;">
+    {% include '_navbar.html' %}
+    <main class="main-content">
+      <div class="container-fluid-custom">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}

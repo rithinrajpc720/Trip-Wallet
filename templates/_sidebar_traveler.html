@@ -1,0 +1,19 @@
+{% load static %}
+<aside class="tw-sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-brand">✈️ Trip Wallet</div>
+    <div class="sidebar-user">{{ current_display_name|default:"Traveler" }}</div>
+    <span class="role-badge">TRAVELER</span>
+  </div>
+  <a href="{% url 'traveler_dashboard' %}" class="nav-item {% if active == 'dashboard' %}active{% endif %}"><span class="icon">🏠</span> Dashboard</a>
+  <a href="{% url 'traveler_trips' %}" class="nav-item {% if active == 'trips' %}active{% endif %}"><span class="icon">🗺️</span> My Trips</a>
+  <a href="{% url 'log_expense' %}" class="nav-item {% if active == 'log' %}active{% endif %}"><span class="icon">💸</span> Log Expense</a>
+  <a href="{% url 'traveler_balances' %}" class="nav-item {% if active == 'balances' %}active{% endif %}"><span class="icon">⚖️</span> My Balances</a>
+  <a href="{% url 'traveler_budget' %}" class="nav-item {% if active == 'budget' %}active{% endif %}"><span class="icon">📊</span> Budget Status</a>
+  <a href="{% url 'expense_history' %}" class="nav-item {% if active == 'history' %}active{% endif %}"><span class="icon">📜</span> Expense History</a>
+  <a href="{% url 'chatbot' %}" class="nav-item {% if active == 'ai' %}active{% endif %}"><span class="icon">🤖</span> AI Assistant</a>
+  <a href="{% url 'my_complaints' %}" class="nav-item {% if active == 'complaints' %}active{% endif %}"><span class="icon">📩</span> Complaints</a>
+  <a href="{% url 'my_feedback' %}" class="nav-item {% if active == 'feedback' %}active{% endif %}"><span class="icon">⭐</span> Feedback</a>
+  <a href="{% url 'traveler_profile' %}" class="nav-item {% if active == 'profile' %}active{% endif %}"><span class="icon">👤</span> Profile</a>
+  <a href="{% url 'logout' %}" class="nav-item"><span class="icon">🚪</span> Logout</a>
+</aside>

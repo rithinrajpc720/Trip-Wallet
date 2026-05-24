@@ -1,0 +1,112 @@
+{% extends '_app_layout.html' %}
+{% block title %}{{ trip.trip_name }} — Coordinator{% endblock %}
+{% block content %}
+{% with active='trips' %}{% endwith %}
+
+<!-- Trip Header -->
+<div class="tw-card mb-4">
+  <div class="flex justify-between items-center">
+    <div>
+      <span class="status-badge status-{{ trip.status }}">{{ trip.get_status_display }}</span>
+      <h1 style="margin: 8px 0 4px; font-size: 2rem;">{{ trip.trip_name }}</h1>
+      <p class="text-secondary-color" style="margin: 0;">📍 {{ trip.destination }} · 📅 {{ trip.start_date }} → {{ trip.end_date }} · 👥 {{ participants.count }} travelers</p>
+    </div>
+    <div class="text-end">
+      <div class="passport-stamp">CODE: {{ trip.join_code }}</div>
+      <a href="{% url 'coordinator_trip_edit' trip.trip_id %}" class="btn btn-outline-orange btn-sm" style="margin-top: 8px;">✏️ Edit</a>
+    </div>
+  </div>
+</div>
+
+<!-- Sub-nav -->
+<div class="flex gap-2 mb-4" style="flex-wrap: wrap;">
+  <a href="{% url 'coordinator_trip_detail' trip.trip_id %}" class="btn btn-orange btn-sm">Overview</a>
+  <a href="{% url 'coordinator_participants' trip.trip_id %}" class="btn btn-outline-orange btn-sm">👥 Participants</a>
+  <a href="{% url 'coordinator_transactions' trip.trip_id %}" class="btn btn-outline-orange btn-sm">📜 Transactions</a>
+  <a href="{% url 'coordinator_settlements' trip.trip_id %}" class="btn btn-outline-orange btn-sm">⚖️ Settlements</a>
+  <a href="{% url 'coordinator_performance' trip.trip_id %}" class="btn btn-outline-orange btn-sm">📊 Performance</a>
+</div>
+
+<!-- Budget overview -->
+<div class="tw-card mb-4">
+  <h3 class="section-title">💰 Budget Overview</h3>
+  <div class="flex justify-between items-center mb-2">
+    <div><strong style="font-size: 1.5rem;">₹{{ spent|floatformat:0 }}</strong> spent of <strong>₹{{ trip.total_budget|floatformat:0 }}</strong></div>
+    <div class="balance-display {% if used_pct >= 80 %}negative{% elif used_pct >= 50 %}neutral{% else %}positive{% endif %}" style="font-size: 1.8rem;">{{ used_pct|floatformat:1 }}%</div>
+  </div>
+  <div class="budget-bar large"><div class="fill" data-fill="{{ used_pct|floatformat:0 }}%"></div></div>
+</div>
+
+<!-- Two column: Category breakdown + Participants -->
+<div class="grid-2 mb-4">
+  <div class="tw-card">
+    <h3 class="section-title">📊 Category Spend</h3>
+    {% for cb in cat_breakdown %}
+    <div class="mb-2">
+      <div class="flex justify-between"><span>{{ cb.cat.icon }} {{ cb.cat.name }}</span><strong>₹{{ cb.amount|floatformat:0 }}</strong></div>
+      <div class="budget-bar"><div class="fill" data-fill="{% widthratio cb.amount trip.total_budget 100 %}%" style="background: {{ cb.cat.color }};"></div></div>
+    </div>
+    {% empty %}
+    <p class="text-secondary-color">No expenses yet.</p>
+    {% endfor %}
+  </div>
+
+  <div class="tw-card">
+    <h3 class="section-title">👥 Participants & Balances</h3>
+    <table class="tw-table">
+      <thead><tr><th>Name</th><th>Balance</th></tr></thead>
+      <tbody>
+        {% for ps in participant_summary %}
+        <tr>
+          <td>{{ ps.traveler.full_name }}</td>
+          <td>
+            {% if ps.balance > 0 %}<span class="text-success-strong">+₹{{ ps.balance|floatformat:2 }}</span>
+            {% elif ps.balance < 0 %}<span class="text-danger-strong">-₹{{ ps.balance|floatformat:2|cut:'-' }}</span>
+            {% else %}<span class="text-secondary-color">₹0.00</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Settlement Overview -->
+<div class="tw-card mb-4">
+  <h3 class="section-title">⚖️ Simplified Settlements</h3>
+  {% if simplified_debts %}
+    {% for d in simplified_debts %}
+    <div class="flex justify-between mb-2" style="padding: 10px; background: var(--surface); border-radius: 8px;">
+      <span><strong>{{ d.0 }}</strong> pays <strong>{{ d.1 }}</strong></span>
+      <strong style="color: var(--accent);">₹{{ d.2|floatformat:2 }}</strong>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="text-success-strong">✅ All settled — no payments needed!</p>
+  {% endif %}
+</div>
+
+<!-- All Transactions -->
+<div class="tw-card">
+  <h3 class="section-title">📜 All Transactions</h3>
+  <table class="tw-table tw-datatable">
+    <thead><tr><th>#</th><th>Date</th><th>Payer</th><th>Category</th><th>Description</th><th>Amount</th><th>Split</th></tr></thead>
+    <tbody>
+      {% for e in expenses %}
+      <tr>
+        <td>{{ e.expense_id }}</td>
+        <td>{{ e.date }}</td>
+        <td>{{ e.paid_by.get_display_name }}</td>
+        <td>{% if e.category %}<span class="cat-chip">{{ e.category.icon }} {{ e.category.name }}</span>{% endif %}</td>
+        <td>{{ e.description }}</td>
+        <td><strong>₹{{ e.amount|floatformat:2 }}</strong></td>
+        <td><span class="status-badge status-active">{{ e.get_split_type_display }}</span></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" style="text-align: center; padding: 32px;">No transactions yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

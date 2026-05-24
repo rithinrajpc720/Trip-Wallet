@@ -1,0 +1,48 @@
+{% extends '_app_layout.html' %}
+{% block title %}Complaints — Admin{% endblock %}
+{% block content %}
+{% with active='complaints' %}{% endwith %}
+<h1 class="page-title">📩 User Complaints</h1>
+
+<div class="tw-card">
+  <table class="tw-table tw-datatable">
+    <thead><tr><th>ID</th><th>User</th><th>Subject</th><th>Status</th><th>Submitted</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for c in complaints %}
+      <tr>
+        <td>{{ c.complaint_id }}</td>
+        <td>{{ c.user.get_display_name }}<br><small>{{ c.user.user_type }}</small></td>
+        <td>{{ c.subject }}</td>
+        <td><span class="status-badge status-{{ c.status }}">{{ c.get_status_display }}</span></td>
+        <td>{{ c.created_at|date:"d M Y H:i" }}</td>
+        <td><button class="btn btn-orange btn-sm" data-bs-toggle="modal" data-bs-target="#cm{{ c.complaint_id }}">Respond</button></td>
+      </tr>
+
+      <div class="modal fade" id="cm{{ c.complaint_id }}" tabindex="-1"><div class="modal-dialog modal-lg">
+        <form method="post" action="{% url 'admin_complaint_respond' c.pk %}" class="modal-content">{% csrf_token %}
+          <div class="modal-header"><h5 class="modal-title">Respond — {{ c.subject }}</h5></div>
+          <div class="modal-body">
+            <p><strong>From:</strong> {{ c.user.get_display_name }}</p>
+            <p><strong>Description:</strong></p>
+            <div class="bg-surface" style="padding: 12px; border-radius: 8px;">{{ c.description }}</div>
+            <div class="mt-2"><label class="form-label">Status</label>
+              <select name="status" class="form-select">
+                <option value="open" {% if c.status == 'open' %}selected{% endif %}>Open</option>
+                <option value="in_progress" {% if c.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                <option value="resolved" {% if c.status == 'resolved' %}selected{% endif %}>Resolved</option>
+                <option value="closed" {% if c.status == 'closed' %}selected{% endif %}>Closed</option>
+              </select>
+            </div>
+            <div class="mt-2"><label class="form-label">Response</label>
+              <textarea name="response" class="form-control" rows="4">{{ c.response }}</textarea>
+            </div>
+          </div>
+          <div class="modal-footer"><button class="btn btn-orange">Submit Response</button></div>
+        </form>
+      </div></div>
+
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

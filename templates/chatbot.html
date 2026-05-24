@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Trip AI — Trip Wallet{% endblock %}
+{% block content %}
+{% include '_navbar.html' %}
+<div class="chat-layout">
+  <aside class="chat-sidebar">
+    <h3 style="display: flex; align-items: center; gap: 8px;">✈️ Trip AI</h3>
+    <div style="padding: 0 20px; margin-bottom: 16px;">
+      <a href="{% url 'chatbot_new' %}" class="btn btn-orange w-100">+ New Chat</a>
+    </div>
+    <h5 style="color: rgba(255,255,255,0.6); padding: 0 20px; font-size: 0.8rem; text-transform: uppercase;">History</h5>
+    {% for s in sessions %}
+    <a href="?session_id={{ s.session_id }}" class="chat-history-item {% if s.session_id == session.session_id %}active{% endif %}">
+      <span>{{ s.title|truncatechars:30 }}</span>
+      {% if s.session_id == session.session_id %}
+      <a href="{% url 'chatbot_delete' s.session_id %}" data-confirm="Delete chat?" style="color: var(--danger);">✕</a>
+      {% endif %}
+    </a>
+    {% endfor %}
+
+    <div style="padding: 24px 20px; color: rgba(255,255,255,0.5); font-size: 0.8rem; margin-top: 16px;">
+      🤖 Powered by <strong style="color: var(--secondary);">Google Gemini</strong>
+    </div>
+  </aside>
+
+  <main class="chat-main">
+    <div class="chat-header">
+      <div class="ai-avatar">🧭</div>
+      <div>
+        <strong>Trip Assistant</strong>
+        <div style="font-size: 0.85rem;"><span class="online-dot"></span> Online</div>
+      </div>
+    </div>
+
+    <div class="chat-quick-prompts">
+      <button onclick="setQuickPrompt('Budget tips for my next trip')">💡 Budget tips</button>
+      <button onclick="setQuickPrompt('How to split unequal expenses?')">⚖️ Split unequal expenses</button>
+      <button onclick="setQuickPrompt('Travel cost saving strategies')">💰 Cost-saving</button>
+      <button onclick="setQuickPrompt('What expenses should I track?')">📊 Track expenses</button>
+      <button onclick="setQuickPrompt('How to settle group debts fairly?')">🤝 Settle debts</button>
+    </div>
+
+    <div class="chat-messages" id="chat-messages">
+      {% for m in messages %}
+        <div class="chat-msg {% if m.role == 'user' %}user{% else %}ai{% endif %}">{{ m.content|linebreaksbr }}</div>
+      {% empty %}
+        <div class="chat-msg ai">
+          ✈️ Hi! I'm your <strong>Trip Wallet AI Assistant</strong>. Ask me anything about budgeting, splitting expenses, settling debts, or saving money on your next adventure!
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="chat-input-row">
+      <form id="chat-form" style="flex: 1; display: flex; gap: 12px;" onsubmit="event.preventDefault(); sendChatMessage();">
+        {% csrf_token %}
+        <input type="hidden" id="session-id" value="{{ session.session_id }}">
+        <textarea id="chat-input" class="form-control auto-resize" placeholder="Ask Trip AI anything..." rows="1"></textarea>
+        <button type="submit" class="btn btn-orange">✈️ Send</button>
+      </form>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Auto-scroll to bottom
+const msgs = document.getElementById('chat-messages');
+if (msgs) msgs.scrollTop = msgs.scrollHeight;
+</script>
+{% endblock %}

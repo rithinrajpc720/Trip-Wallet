@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}404 — Lost in Translation{% endblock %}
+{% block content %}
+<div class="error-page">
+  <div class="compass-lost">🧭</div>
+  <div class="err-num">404</div>
+  <h1 style="color: var(--secondary);">Looks like you took a wrong turn! 🗺️</h1>
+  <p style="font-size: 1.1rem; max-width: 500px; opacity: 0.9; margin: 16px 0 32px;">
+    The page you're looking for doesn't exist or has gone on its own adventure.
+    Let's get you back on the right path.
+  </p>
+  <a href="{% url 'landing' %}" class="btn btn-orange" style="font-size: 1.1rem;">✈️ Back to Trip Wallet</a>
+  <p style="margin-top: 32px; opacity: 0.6;">Lost? Check the URL or contact support.</p>
+</div>
+{% endblock %}

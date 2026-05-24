@@ -1,0 +1,64 @@
+{% extends '_app_layout.html' %}
+{% block title %}Performance — {{ trip.trip_name }}{% endblock %}
+{% block content %}
+{% with active='trips' %}{% endwith %}
+
+<div class="flex justify-between items-center mb-4">
+  <h1 class="page-title" style="margin:0;">📊 {{ trip.trip_name }} — Performance</h1>
+  <button class="btn btn-orange" onclick="window.print()">🖨️ Export PDF</button>
+</div>
+<a href="{% url 'coordinator_trip_detail' trip.trip_id %}" class="btn btn-outline-orange btn-sm mb-4">← Back to Trip</a>
+
+<div class="tw-card mb-4">
+  <h3 class="section-title">💰 Budget vs Actual</h3>
+  <div class="flex justify-between mb-2"><span>Budget: ₹{{ trip.total_budget|floatformat:0 }}</span><span>Spent: ₹{{ total_spent|floatformat:0 }}</span></div>
+  <div class="budget-bar large"><div class="fill" data-fill="{{ used_pct|floatformat:0 }}%"></div></div>
+  <p class="mt-2"><strong>{{ used_pct|floatformat:1 }}%</strong> of budget consumed.</p>
+</div>
+
+<div class="grid-2 mb-4">
+  <div class="tw-card">
+    <h3 class="section-title">Category Breakdown</h3>
+    <canvas id="catChart"></canvas>
+  </div>
+  <div class="tw-card">
+    <h3 class="section-title">Daily Spend Trend</h3>
+    <canvas id="dailyChart"></canvas>
+  </div>
+</div>
+
+<div class="tw-card">
+  <h3 class="section-title">Budget vs Actual</h3>
+  <canvas id="bvaChart" height="80"></canvas>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+new Chart(document.getElementById('catChart'), {
+  type: 'pie',
+  data: {
+    labels: [{% for c in cat_data %}'{{ c.icon }} {{ c.name }}',{% endfor %}],
+    datasets: [{ data: [{% for c in cat_data %}{{ c.amount }},{% endfor %}], backgroundColor: ['#003566', '#FF6B35', '#FFD166', '#06D6A0', '#0a4f8f', '#EF233C', '#6B8CAE', '#8eb4d8'] }],
+  },
+});
+new Chart(document.getElementById('dailyChart'), {
+  type: 'line',
+  data: {
+    labels: [{% for d in daily %}'{{ d.label }}',{% endfor %}],
+    datasets: [{ label: '₹ Spent', data: [{% for d in daily %}{{ d.amount }},{% endfor %}], borderColor: '#FF6B35', backgroundColor: 'rgba(255,107,53,0.15)', fill: true, tension: 0.3 }],
+  },
+});
+new Chart(document.getElementById('bvaChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Trip Budget'],
+    datasets: [
+      { label: 'Budget', data: [{{ trip.total_budget }}], backgroundColor: '#003566' },
+      { label: 'Spent', data: [{{ total_spent }}], backgroundColor: '#FF6B35' },
+    ],
+  },
+  options: { indexAxis: 'y' },
+});
+</script>
+{% endblock %}

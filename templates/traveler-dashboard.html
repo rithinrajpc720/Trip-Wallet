@@ -1,0 +1,74 @@
+{% extends '_app_layout.html' %}
+{% block title %}Traveler Dashboard — Trip Wallet{% endblock %}
+{% block content %}
+{% with active='dashboard' %}{% endwith %}
+
+<div class="flex justify-between items-center mb-4">
+  <div>
+    <h1 class="page-title" style="margin: 0;">✈️ Welcome back, {{ traveler.full_name }}!</h1>
+    <p class="text-secondary-color">Where to next?</p>
+  </div>
+  <a href="{% url 'log_expense' %}" class="btn btn-orange">+ Log New Expense</a>
+</div>
+
+<!-- KPIs -->
+<div class="grid-4 mb-4">
+  <div class="tw-card kpi-card"><div class="kpi-label">Active Trips</div><div class="kpi-value" data-countup="{{ kpi.active_trips }}">0</div></div>
+  <div class="tw-card kpi-card kpi-accent"><div class="kpi-label">My Total Spent</div><div class="kpi-value" data-countup="{{ kpi.my_total_spent|floatformat:0 }}" data-prefix="₹">0</div></div>
+  <div class="tw-card kpi-card kpi-success"><div class="kpi-label">I'm Owed</div><div class="kpi-value" data-countup="{{ kpi.owed_to_me|floatformat:0 }}" data-prefix="₹">0</div></div>
+  <div class="tw-card kpi-card kpi-danger"><div class="kpi-label">I Owe</div><div class="kpi-value" data-countup="{{ kpi.i_owe|floatformat:0 }}" data-prefix="₹">0</div></div>
+</div>
+
+<!-- Trip cards -->
+<h3 class="section-title">My Active Trips</h3>
+<div class="grid-cards mb-4">
+  {% for ts in trip_summaries %}
+  <a href="{% url 'traveler_trip_detail' ts.trip.trip_id %}" class="trip-card" style="text-decoration: none; color: inherit;" data-aos="fade-up">
+    <div class="flex justify-between items-center">
+      <span class="status-badge status-{{ ts.trip.status }}">{{ ts.trip.get_status_display }}</span>
+    </div>
+    <h3>{{ ts.trip.trip_name }}</h3>
+    <div class="destination">📍 {{ ts.trip.destination }}</div>
+    <div class="dates">{{ ts.trip.start_date }} → {{ ts.trip.end_date }}</div>
+    <div class="grid-2 mt-2">
+      <div>
+        <div class="text-secondary-color" style="font-size: 0.85rem;">My Spending</div>
+        <strong style="font-size: 1.2rem;">₹{{ ts.my_spent|floatformat:0 }}</strong>
+      </div>
+      <div>
+        <div class="text-secondary-color" style="font-size: 0.85rem;">My Balance</div>
+        {% if ts.my_balance > 0 %}<strong class="text-success-strong">+₹{{ ts.my_balance|floatformat:0 }}</strong>
+        {% elif ts.my_balance < 0 %}<strong class="text-danger-strong">-₹{{ ts.my_balance|floatformat:0|cut:'-' }}</strong>
+        {% else %}<strong>₹0</strong>{% endif %}
+      </div>
+    </div>
+  </a>
+  {% empty %}
+  <div class="tw-card text-center" style="grid-column: 1 / -1;">
+    <h3>✈️ No active trips yet</h3>
+    <p class="text-secondary-color">Got a join code? <a href="{% url 'join_trip' %}">Join a trip</a> to get started!</p>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Recent transactions -->
+<div class="tw-card">
+  <h3 class="section-title">📜 Recent Transactions</h3>
+  <table class="tw-table">
+    <thead><tr><th>When</th><th>Trip</th><th>Payer</th><th>Description</th><th>Amount</th></tr></thead>
+    <tbody>
+      {% for e in recent %}
+      <tr>
+        <td>{{ e.created_at|date:"d M H:i" }}</td>
+        <td>{{ e.trip.trip_name }}</td>
+        <td>{{ e.paid_by.get_display_name }}</td>
+        <td>{% if e.category %}{{ e.category.icon }}{% endif %} {{ e.description }}</td>
+        <td><strong>₹{{ e.amount|floatformat:2 }}</strong></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" style="text-align: center;">No recent activity.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

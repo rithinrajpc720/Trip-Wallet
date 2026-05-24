@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Trip Wallet — Travel Together. Split Fairly. Never Fight Over Bills{% endblock %}
+
+{% block content %}
+{% include '_navbar.html' %}
+
+<!-- Hero -->
+<section class="tw-hero text-center">
+  <div class="container-fluid-custom">
+    <span class="passport-stamp" data-aos="fade-down">✈️ TRIP WALLET</span>
+    <h1 id="hero-headline" style="margin-top: 24px;">Travel Together. Split Fairly. Never Fight Over Bills Again.</h1>
+    <p>Smart group expense management for the modern traveler. Track budgets, split costs effortlessly, and settle balances without awkward conversations.</p>
+    <div class="btns">
+      <a href="{% url 'coordinator_register' %}" class="btn btn-orange">🗺️ Start a Trip</a>
+      <a href="{% url 'traveler_register' %}" class="btn btn-outline-white">✈️ Join a Trip</a>
+    </div>
+
+    <!-- Animated demo -->
+    <div style="margin-top: 60px; max-width: 480px; margin-left: auto; margin-right: auto;" data-aos="zoom-in">
+      <div class="tw-card" style="text-align: left; color: var(--text-primary);">
+        <div class="flex justify-between items-center mb-2">
+          <span class="cat-chip">🍽️ Food</span>
+          <strong style="color: var(--accent);">₹2,400</strong>
+        </div>
+        <h4 style="margin: 4px 0;">Beach Restaurant Dinner</h4>
+        <div class="text-secondary-color" style="font-size:0.9rem;">Split equally between 4 people · ₹600 each</div>
+        <div class="budget-bar mt-2">
+          <div class="fill" data-fill="60%" style="width: 60%; background: var(--success);"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<section class="stats-bar">
+  <div class="stats-grid">
+    <div class="stat-item"><span class="num" data-countup="100000" data-suffix="+">0</span><span class="label">Trips Created</span></div>
+    <div class="stat-item"><span class="num" data-countup="500000" data-suffix="+">0</span><span class="label">Expenses Logged</span></div>
+    <div class="stat-item"><span class="num" data-countup="50" data-suffix="Cr+" data-prefix="₹">0</span><span class="label">Tracked</span></div>
+    <div class="stat-item"><span class="num" data-countup="49" data-suffix="★">0</span><span class="label">User Rating</span></div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="tw-section">
+  <h2 data-aos="fade-up">How It Works</h2>
+  <div class="steps-grid">
+    <div class="step-card" data-aos="fade-up" data-aos-delay="0">
+      <div class="step-num">1</div>
+      <h3>Create a Trip</h3>
+      <p class="text-secondary-color">Set destination, dates, budget. Get a unique 6-digit join code to share.</p>
+    </div>
+    <div class="step-card" data-aos="fade-up" data-aos-delay="150">
+      <div class="step-num">2</div>
+      <h3>Log Expenses</h3>
+      <p class="text-secondary-color">Each traveler logs costs. Choose equal, percentage, custom or solo splits.</p>
+    </div>
+    <div class="step-card" data-aos="fade-up" data-aos-delay="300">
+      <div class="step-num">3</div>
+      <h3>Settle Balances</h3>
+      <p class="text-secondary-color">Real-time balances + smart debt simplification. Pay once, settle all.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="tw-section bg-surface">
+  <h2 data-aos="fade-up">Built For Travelers Who Hate Math</h2>
+  <div class="feature-grid">
+    <div class="feature-card" data-aos="fade-up"><div class="icon">🎯</div><h3>Smart Splitting</h3><p>Equal, percentage, custom, or solo. Real-time preview shows exactly what each person owes.</p></div>
+    <div class="feature-card" data-aos="fade-up" data-aos-delay="100"><div class="icon">💰</div><h3>Category Budgets</h3><p>Track spending across food, transport, stays, sightseeing — color-coded budget bars warn before you blow it.</p></div>
+    <div class="feature-card" data-aos="fade-up" data-aos-delay="200"><div class="icon">⚖️</div><h3>Real-time Balances</h3><p>See who owes whom instantly. Debt simplification minimises the number of payments needed.</p></div>
+    <div class="feature-card" data-aos="fade-up" data-aos-delay="300"><div class="icon">🌍</div><h3>Multi-currency</h3><p>Travel across borders, log in any currency. Auto-convert to your trip's base currency.</p></div>
+    <div class="feature-card" data-aos="fade-up" data-aos-delay="400"><div class="icon">📊</div><h3>Export Reports</h3><p>Download CSV transaction logs and PDF financial summaries for any trip.</p></div>
+    <div class="feature-card" data-aos="fade-up" data-aos-delay="500"><div class="icon">🤖</div><h3>Travel AI</h3><p>Chat with our Gemini-powered assistant for budgeting tips, splitting advice, and travel cost hacks.</p></div>
+  </div>
+</section>
+
+<!-- Categories showcase -->
+<section class="tw-section">
+  <h2 data-aos="fade-up">Track Every Category</h2>
+  <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; max-width: 900px; margin: 0 auto;">
+    {% for c in 'ABCDEFGH' %}{% endfor %}
+    <div class="cat-icon-btn" style="min-width: 110px;"><span class="emoji">✈️</span>Transport</div>
+    <div class="cat-icon-btn" style="min-width: 110px;"><span class="emoji">🏨</span>Stays</div>
+    <div class="cat-icon-btn" style="min-width: 110px;"><span class="emoji">🍽️</span>Food</div>
+    <div class="cat-icon-btn" style="min-width: 110px;"><span class="emoji">🚌</span>Local Transit</div>
+    <div class="cat-icon-btn" style="min-width: 110px;"><span class="emoji">🎭</span>Entertainment</div>
+    <div class="cat-icon-btn" style="min-width: 110px;"><span class="emoji">🛒</span>Shopping</div>
+    <div class="cat-icon-btn" style="min-width: 110px;"><span class="emoji">💊</span>Healthcare</div>
+    <div class="cat-icon-btn" style="min-width: 110px;"><span class="emoji">🌍</span>Sightseeing</div>
+  </div>
+</section>
+
+<!-- Two columns -->
+<section class="tw-section bg-surface">
+  <div class="grid-2" style="max-width: 1100px; margin: 0 auto;">
+    <div class="tw-card" data-aos="fade-right">
+      <h3>For Travelers ✈️</h3>
+      <ul style="line-height: 2;">
+        <li>Join trips instantly with 6-digit codes</li>
+        <li>Log expenses on the go in any currency</li>
+        <li>See your personal balance per trip</li>
+        <li>Mark real-world payments as settled</li>
+      </ul>
+      <a href="{% url 'traveler_register' %}" class="btn btn-orange">Sign Up as Traveler</a>
+    </div>
+    <div class="tw-card" data-aos="fade-left">
+      <h3>For Trip Coordinators 🗺️</h3>
+      <ul style="line-height: 2;">
+        <li>Create trips, set total budgets, invite participants</li>
+        <li>View transaction registry across all trips</li>
+        <li>Settlement matrix + debt simplification</li>
+        <li>Export PDF reports & CSV transaction logs</li>
+      </ul>
+      <a href="{% url 'coordinator_register' %}" class="btn btn-orange">Sign Up as Coordinator</a>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section class="tw-section">
+  <h2 data-aos="fade-up">Loved by Travelers Worldwide</h2>
+  <div class="grid-cards" style="max-width: 1100px; margin: 0 auto;">
+    <div class="tw-card" data-aos="fade-up">
+      <p>"Finally — a tool that doesn't turn group trips into spreadsheet nightmares."</p>
+      <strong>— Aarav S., Goa Trip</strong>
+    </div>
+    <div class="tw-card" data-aos="fade-up" data-aos-delay="100">
+      <p>"The debt simplification saved us from 12 separate WhatsApp money requests."</p>
+      <strong>— Priya M., Himalayan Backpacker</strong>
+    </div>
+    <div class="tw-card" data-aos="fade-up" data-aos-delay="200">
+      <p>"Budget bars going from green to red was the wake-up call our trip needed."</p>
+      <strong>— Rohan K., Europe Tour</strong>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="tw-footer">
+  <h4>✈️ Trip Wallet</h4>
+  <p>Travel Together. Split Fairly. Never Fight Over Bills.</p>
+  <p style="margin-top: 16px;">
+    <a href="{% url 'admin_login' %}">Admin Portal</a> ·
+    <a href="{% url 'traveler_login' %}">Traveler Login</a> ·
+    <a href="{% url 'coordinator_login' %}">Coordinator Login</a>
+  </p>
+  <p style="opacity: 0.6; margin-top: 16px; font-size: 0.85rem;">© 2026 Trip Wallet. A BCA Final-Year Project.</p>
+</footer>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // GSAP hero headline animation
+  if (typeof gsap !== 'undefined') {
+    gsap.from('#hero-headline', { opacity: 0, y: 30, duration: 1.2, ease: 'power3.out' });
+  }
+</script>
+{% endblock %}

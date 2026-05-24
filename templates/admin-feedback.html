@@ -1,0 +1,30 @@
+{% extends '_app_layout.html' %}
+{% block title %}Feedback — Admin{% endblock %}
+{% block content %}
+{% with active='feedback' %}{% endwith %}
+<h1 class="page-title">⭐ Platform Feedback</h1>
+
+<div class="grid-3 mb-4">
+  <div class="tw-card kpi-card"><div class="kpi-label">Total Feedback</div><div class="kpi-value">{{ feedbacks|length }}</div></div>
+  <div class="tw-card kpi-card kpi-success"><div class="kpi-label">Avg Rating</div><div class="kpi-value">{{ avg }}★</div></div>
+  <div class="tw-card kpi-card kpi-accent"><div class="kpi-label">Sentiment</div><div class="kpi-value">{% if avg >= 4 %}😍{% elif avg >= 3 %}🙂{% else %}😐{% endif %}</div></div>
+</div>
+
+<div class="tw-card">
+  <table class="tw-table tw-datatable">
+    <thead><tr><th>ID</th><th>User</th><th>Rating</th><th>Subject</th><th>Message</th><th>Date</th></tr></thead>
+    <tbody>
+      {% for f in feedbacks %}
+      <tr>
+        <td>{{ f.feedback_id }}</td>
+        <td>{{ f.user.get_display_name }}</td>
+        <td>{% for i in "12345" %}{% if forloop.counter <= f.rating %}⭐{% else %}☆{% endif %}{% endfor %}</td>
+        <td>{{ f.subject }}</td>
+        <td>{{ f.message|truncatechars:80 }}</td>
+        <td>{{ f.created_at|date:"d M Y" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

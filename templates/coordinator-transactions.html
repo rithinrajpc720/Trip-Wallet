@@ -1,0 +1,51 @@
+{% extends '_app_layout.html' %}
+{% block title %}Transactions — {{ trip.trip_name }}{% endblock %}
+{% block content %}
+{% with active='trips' %}{% endwith %}
+
+<div class="flex justify-between items-center mb-4">
+  <h1 class="page-title" style="margin:0;">📜 {{ trip.trip_name }} — Transaction Registry</h1>
+  <a href="{% url 'transactions_export' trip.trip_id %}" class="btn btn-orange">📥 Export CSV</a>
+</div>
+<a href="{% url 'coordinator_trip_detail' trip.trip_id %}" class="btn btn-outline-orange btn-sm mb-4">← Back to Trip</a>
+
+<div class="tw-card mb-4">
+  <form method="get" class="grid-3">
+    <div><label class="form-label">Category</label>
+      <select name="category" class="form-select">
+        <option value="">All Categories</option>
+        {% for c in categories %}<option value="{{ c.pk }}" {% if request.GET.category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.icon }} {{ c.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div><label class="form-label">Payer</label>
+      <select name="payer" class="form-select">
+        <option value="">All Payers</option>
+        <option value="{{ trip.coordinator.login.LOGIN_ID }}" {% if request.GET.payer == trip.coordinator.login.LOGIN_ID|stringformat:"s" %}selected{% endif %}>{{ trip.coordinator.full_name }} (Coordinator)</option>
+        {% for p in participants %}
+        <option value="{{ p.traveler.login.LOGIN_ID }}" {% if request.GET.payer == p.traveler.login.LOGIN_ID|stringformat:"s" %}selected{% endif %}>{{ p.traveler.full_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="display: flex; align-items: end;"><button class="btn btn-orange">Filter</button></div>
+  </form>
+</div>
+
+<div class="tw-card">
+  <table class="tw-table tw-datatable">
+    <thead><tr><th>#</th><th>Date</th><th>Payer</th><th>Category</th><th>Description</th><th>Amount</th><th>Split</th></tr></thead>
+    <tbody>
+      {% for e in expenses %}
+      <tr>
+        <td>{{ e.expense_id }}</td>
+        <td>{{ e.date }}</td>
+        <td>{{ e.paid_by.get_display_name }}</td>
+        <td>{% if e.category %}<span class="cat-chip">{{ e.category.icon }} {{ e.category.name }}</span>{% endif %}</td>
+        <td>{{ e.description }}</td>
+        <td><strong>₹{{ e.amount|floatformat:2 }}</strong></td>
+        <td>{{ e.get_split_type_display }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

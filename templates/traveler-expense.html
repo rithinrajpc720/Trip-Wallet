@@ -1,0 +1,187 @@
+{% extends '_app_layout.html' %}
+{% block title %}Log Expense — Trip Wallet{% endblock %}
+{% block content %}
+{% with active='log' %}{% endwith %}
+
+<h1 class="page-title">💸 Log New Expense</h1>
+
+<div class="grid-2">
+  <form method="post" class="tw-card" id="expense-form">
+    {% csrf_token %}
+    <input type="hidden" name="category" id="category_hidden" value="">
+
+    <div class="mb-2">
+      <label class="form-label">Trip</label>
+      <select name="trip" class="form-select" required id="trip-select">
+        <option value="">— Select trip —</option>
+        {% for t in trips %}<option value="{{ t.trip_id }}" data-coordinator-id="{{ t.coordinator.login.LOGIN_ID }}" data-coordinator-name="{{ t.coordinator.full_name }}">{{ t.trip_name }} ({{ t.destination }})</option>{% endfor %}
+      </select>
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label">Category</label>
+      <div class="cat-icon-grid">
+        {% for c in categories %}
+        <div class="cat-icon-btn" data-cat-id="{{ c.category_id }}">
+          <span class="emoji">{{ c.icon }}</span>{{ c.name }}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="mb-2"><label class="form-label">Description</label><input type="text" name="description" class="form-control" required></div>
+
+    <div class="grid-2">
+      <div class="mb-2">
+        <label class="form-label">Amount</label>
+        <div class="currency-input">
+          <span class="currency-prefix">₹</span>
+          <input type="number" step="0.01" name="amount" id="id_amount" class="form-control" required>
+        </div>
+      </div>
+      <div class="mb-2"><label class="form-label">Date</label><input type="date" name="date" class="form-control" value="{{ today|date:'Y-m-d' }}"></div>
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label">Paid By</label>
+      <select name="paid_by" class="form-select" id="paid-by">
+        <option value="{{ current_user.LOGIN_ID }}" selected>Me ({{ current_display_name }})</option>
+        <!-- Other participants will be filled by JS once trip is selected -->
+      </select>
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label">Split Type</label>
+      <div class="grid-4 gap-2">
+        <label class="cat-icon-btn"><input type="radio" name="split_type" value="equal" checked style="display:none;"><span class="emoji">⚖️</span>Equal</label>
+        <label class="cat-icon-btn"><input type="radio" name="split_type" value="percentage" style="display:none;"><span class="emoji">📊</span>Percentage</label>
+        <label class="cat-icon-btn"><input type="radio" name="split_type" value="custom" style="display:none;"><span class="emoji">✏️</span>Custom</label>
+        <label class="cat-icon-btn"><input type="radio" name="split_type" value="only_me" style="display:none;"><span class="emoji">👤</span>Only Me</label>
+      </div>
+    </div>
+
+    <!-- Equal split -->
+    <div id="split-equal" class="split-section mb-2">
+      <label class="form-label">Split Equally Between:</label>
+      <div id="split-equal-list" class="grid-2"></div>
+    </div>
+
+    <!-- Percentage split -->
+    <div id="split-percentage" class="split-section mb-2" style="display:none;">
+      <label class="form-label">Percentage Per Person:</label>
+      <div id="split-percentage-list" class="grid-2"></div>
+    </div>
+
+    <!-- Custom split -->
+    <div id="split-custom" class="split-section mb-2" style="display:none;">
+      <label class="form-label">Custom Amount Per Person:</label>
+      <div id="split-custom-list" class="grid-2"></div>
+    </div>
+
+    <div id="split-only_me" class="split-section mb-2" style="display:none;">
+      <p>This is a personal expense. You will pay the full amount yourself.</p>
+    </div>
+
+    <div class="mb-4"><label class="form-label">Notes (optional)</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
+
+    <button type="submit" class="btn btn-orange w-100" style="font-size: 1.1rem;">✈️ Log Expense</button>
+  </form>
+
+  <div>
+    <div class="tw-card mb-4">
+      <h3 class="section-title">Real-Time Split Preview</h3>
+      <div id="split-preview" style="min-height: 100px;">
+        <p class="text-secondary-color">Fill in the form to see live split breakdown.</p>
+      </div>
+    </div>
+
+    <div class="tw-card">
+      <h3 class="section-title">Recent Expenses</h3>
+      {% for r in recent %}
+      <div class="flex justify-between mb-2">
+        <span>{% if r.category %}{{ r.category.icon }}{% endif %} {{ r.description }}</span>
+        <strong>₹{{ r.amount|floatformat:2 }}</strong>
+      </div>
+      {% empty %}
+      <p class="text-secondary-color">No recent expenses logged.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Hidden data for JS -->
+<script id="trips-data" type="application/json">{
+  {% for t in trips %}"{{ t.trip_id }}": {
+    "name": "{{ t.trip_name|escapejs }}",
+    "coordinator": {"id": {{ t.coordinator.login.LOGIN_ID }}, "name": "{{ t.coordinator.full_name|escapejs }}"},
+    "participants": [{% for p in t.tripparticipant_set.all %}{% if p.is_active %}{"id": {{ p.traveler.login.LOGIN_ID }}, "name": "{{ p.traveler.full_name|escapejs }}"}{% if not forloop.last %},{% endif %}{% endif %}{% endfor %}]
+  }{% if not forloop.last %},{% endif %}{% endfor %}
+}</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const tripsData = JSON.parse(document.getElementById('trips-data').textContent);
+const tripSelect = document.getElementById('trip-select');
+const paidBy = document.getElementById('paid-by');
+const myId = {{ current_user.LOGIN_ID }};
+
+function buildSplitsForTrip(tid) {
+  const trip = tripsData[tid];
+  if (!trip) return;
+  const allUsers = [trip.coordinator, ...trip.participants];
+  // dedupe
+  const seen = new Set();
+  const users = allUsers.filter(u => { if (seen.has(u.id)) return false; seen.add(u.id); return true; });
+
+  // Update Paid By dropdown
+  paidBy.innerHTML = '';
+  users.forEach(u => {
+    const opt = document.createElement('option');
+    opt.value = u.id;
+    opt.textContent = (u.id === myId) ? `Me (${u.name})` : u.name;
+    if (u.id === myId) opt.selected = true;
+    paidBy.appendChild(opt);
+  });
+
+  // Equal split — checkboxes
+  const eqEl = document.getElementById('split-equal-list');
+  eqEl.innerHTML = '';
+  users.forEach(u => {
+    eqEl.innerHTML += `<label class="flex items-center gap-2"><input type="checkbox" name="split_user_ids" value="${u.id}" data-name="${u.name}" checked> ${u.name}</label>`;
+  });
+
+  // Percentage
+  const pctEl = document.getElementById('split-percentage-list');
+  pctEl.innerHTML = '';
+  users.forEach(u => {
+    pctEl.innerHTML += `<div class="mb-2"><label class="form-label">${u.name} (%)</label><input type="number" step="0.01" min="0" max="100" name="percent_${u.id}" data-percent-for="${u.id}" data-name="${u.name}" class="form-control"></div>`;
+  });
+
+  // Custom
+  const cuEl = document.getElementById('split-custom-list');
+  cuEl.innerHTML = '';
+  users.forEach(u => {
+    cuEl.innerHTML += `<div class="mb-2"><label class="form-label">${u.name} (₹)</label><input type="number" step="0.01" min="0" name="amount_${u.id}" data-amount-for="${u.id}" data-name="${u.name}" class="form-control"></div>`;
+  });
+
+  recalcSplitPreview();
+}
+
+tripSelect.addEventListener('change', e => buildSplitsForTrip(e.target.value));
+if (tripSelect.value) buildSplitsForTrip(tripSelect.value);
+
+// Highlight cat-icon-btn for split type radios too
+document.addEventListener('change', e => {
+  if (e.target.name === 'split_type') {
+    document.querySelectorAll('input[name="split_type"]').forEach(r => {
+      r.parentElement.classList.toggle('active', r.checked);
+    });
+  }
+});
+
+document.querySelectorAll('input[name="split_type"]').forEach(r => {
+  r.parentElement.classList.toggle('active', r.checked);
+});
+</script>
+{% endblock %}

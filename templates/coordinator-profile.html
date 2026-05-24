@@ -1,0 +1,27 @@
+{% extends '_app_layout.html' %}
+{% block title %}My Profile — Coordinator{% endblock %}
+{% block content %}
+{% with active='profile' %}{% endwith %}
+
+<h1 class="page-title">👤 My Profile</h1>
+
+<div class="grid-2">
+  <div class="tw-card">
+    <h3 class="section-title">Account Info</h3>
+    <p><strong>Username:</strong> {{ coord.login.username }}</p>
+    <p><strong>Email:</strong> {{ coord.login.email }}</p>
+    <p><strong>Member Since:</strong> {{ coord.login.created_at|date:"d M Y" }}</p>
+  </div>
+  <div class="tw-card">
+    <h3 class="section-title">Edit Details</h3>
+    <form method="post">{% csrf_token %}
+      <div class="mb-2"><label class="form-label">Full Name</label>{{ form.full_name }}</div>
+      <div class="mb-2"><label class="form-label">Phone</label>{{ form.phone }}</div>
+      <div class="mb-2"><label class="form-label">Organization Name</label>{{ form.organization_name }}</div>
+      <div class="mb-2"><label class="form-label">Years of Experience</label>{{ form.experience_years }}</div>
+      <div class="mb-4"><label class="form-label">Preferred Currency</label>{{ form.preferred_currency }}</div>
+      <button type="submit" class="btn btn-orange">Save Changes</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
